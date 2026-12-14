@@ -10,15 +10,6 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
   from the office — CLI deploys still work; keep CLI pinned at v52 — v69 native fails on this
   network: `npm i -g vercel@52`). The push syncs GitHub so future git pushes auto-deploy.
 
-- [ ] **Change the BitPe admin password** — live DB default is `admin` / `password`.
-  BitPe is now public, so do this before sharing the URL. Run in the TiDB Cloud SQL editor
-  (web console — direct TCP to TiDB is blocked from the corporate network):
-  ```sql
-  UPDATE bitpe_wallet.users SET password = '$2y$12$aPhrgE5IG9MJ2Obxguag0u7H0dLf/0e7Mgia3sZgTxxQxWzzkjWKS' WHERE username = 'admin';
-  ```
-  That hash sets the admin password to `ROfTBxZA8gYF2ByO` (change it to your own with
-  `php -r "echo password_hash('yours', PASSWORD_BCRYPT);"`).
-
 - [ ] **Delete smoke-test user** in the TiDB Cloud SQL editor:
   ```sql
   DELETE FROM bitpe_wallet.users WHERE username = 'livesmoke_final';
@@ -37,6 +28,8 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
   (login 302 → dashboard, DB-backed sessions, CSRF flow, source-exposure checks all pass).
 - Email notifications don't work on Vercel (PHP `mail()` needs an MTA; container has none).
 - The first request after idle may take a second or two (container cold start).
+- Demo project: the default admin credentials (`admin` / `password`) are intentionally kept —
+  this is not a real-world deployment.
 
 ## Deployment topology
 

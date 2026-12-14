@@ -3,190 +3,1080 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio Optimization System report - optimized for all devices">
-  <meta name="theme-color" content="#667eea">
-  <title>Portfolio Optimization System — Report</title>
-  <link rel="preload" href="report.pdf" as="document">
+  <title>Frontier — Portfolio Optimization Explorer | Priyanshu Gupta</title>
+  <meta name="description" content="Frontier — the Markowitz mean-variance explorer. The closed-form MVP and MVL math from the M.Sc. thesis (IIT Guwahati, 2022), running in your browser on 87 stocks × 261 weekly returns.">
+
+  <!-- Fonts (same as main site) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    /* Design tokens — mirrors the main site's stylesheet */
+    :root {
+      --navy: #1e3a8a;
+      --navy-light: #3b82f6;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --orange: #ea580c;
+      --orange-light: #f97316;
+      --white: #ffffff;
+      --g50: #f8fafc;
+      --g100: #f1f5f9;
+      --g200: #e2e8f0;
+      --g300: #cbd5e1;
+      --g400: #94a3b8;
+      --g500: #64748b;
+      --g600: #475569;
+      --g700: #334155;
+      --g800: #1e293b;
+      --g900: #0f172a;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+      --grad: linear-gradient(135deg, var(--navy) 0%, var(--emerald) 100%);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1);
     }
 
-    html, body {
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      overflow: hidden;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    .pdf-container {
-      height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: 10px;
-    }
+    html { font-size: 16px; }
 
-    .pdf-embed {
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      background: white;
-    }
-
-    .fallback {
-      display: none;
-      background: white;
-      border-radius: 8px;
-      padding: 2rem;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      color: #333;
+    body {
+      font-family: var(--font);
+      color: var(--g800);
+      background: var(--white);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .fallback h1 {
-      color: #667eea;
-      margin-bottom: 1rem;
-      font-size: 1.5rem;
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- Top bar ---- */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--g200);
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+    }
+    .topbar-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--emerald); font-weight: 600; font-size: .9rem;
+      text-decoration: none; padding: 8px 16px;
+      border: 2px solid var(--emerald); border-radius: .5rem;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .back-link:hover {
+      background: var(--emerald); color: var(--white);
+      transform: translateY(-2px); box-shadow: var(--shadow-lg);
+    }
+    .brand-link {
+      color: var(--navy); font-weight: 700; font-size: .92rem;
+      text-decoration: none; letter-spacing: -.01em;
+      transition: color 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .brand-link:hover { color: var(--emerald); }
+    .brand-link span { color: var(--g400); font-weight: 400; }
+
+    /* ---- App header ---- */
+    .app-head {
+      background-color: var(--g50);
+      background-image: radial-gradient(circle, rgb(148 163 184 / .35) 1px, transparent 1px);
+      background-size: 26px 26px;
+      padding: 58px 0 46px;
+      text-align: center;
+      border-bottom: 1px solid var(--g100);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .14em;
+      color: var(--emerald);
+      background: var(--white); border: 1px solid var(--g200);
+      padding: 7px 15px; border-radius: 999px;
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+      margin-bottom: 24px;
+    }
+    .eyebrow::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald-light);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    .app-head h1 {
+      font-size: clamp(2.6rem, 6vw, 3.8rem);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .tagline {
+      font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+      font-weight: 600; color: var(--g700); margin-bottom: 18px;
+    }
+    .head-stats {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px;
+      font-family: var(--mono); font-size: .76rem; color: var(--g500);
+    }
+    .head-stats span { display: inline-flex; align-items: center; gap: 7px; }
+    .head-stats i { font-style: normal; color: var(--emerald); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rise { animation: rise .7s cubic-bezier(.25, .46, .45, .94) both; }
+    .d1 { animation-delay: .05s; } .d2 { animation-delay: .15s; } .d3 { animation-delay: .25s; }
+
+    /* ---- App layout ---- */
+    .app { padding: 34px 24px 60px; max-width: 1280px; margin: 0 auto; }
+    .app-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 22px;
+    }
+    .panel {
+      background: var(--white);
+      border: 2px solid var(--g100);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 1.02rem; font-weight: 700; color: var(--navy); letter-spacing: -.01em;
+    }
+    .badge {
+      font-family: var(--mono); font-size: .72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--g100); color: var(--g700);
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgb(5 150 105 / .1); color: var(--emerald); }
+
+    /* ---- Chart panel ---- */
+    .chart-panel { grid-row: span 2; display: flex; flex-direction: column; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 6px 16px;
+      font-family: var(--mono); font-size: .7rem; color: var(--g600);
+      margin-bottom: 12px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-line { width: 18px; height: 0; border-top: 3px solid var(--emerald); border-radius: 2px; }
+    .lg-dash { width: 18px; height: 0; border-top: 2px dashed rgb(5 150 105 / .45); }
+    .lg-ghost { width: 18px; height: 0; border-top: 2px dashed var(--g400); }
+    .lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--navy); }
+    .lg-dot.mvl { background: var(--orange); }
+    .lg-dot.mvp { background: var(--emerald); }
+    .lg-ghost-item.off { opacity: .35; }
+    .legend .drag-hint { margin-left: auto; color: var(--g400); }
+
+    .chart-wrap { position: relative; flex: 1; }
+    #chart { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; }
+    #chart .axis-text { font-family: var(--mono); font-size: 11px; fill: var(--g500); }
+    #chart .axis-title { font-family: var(--mono); font-size: 11.5px; fill: var(--g600); font-weight: 600; }
+    #chart .grid-line { stroke: var(--g100); stroke-width: 1; }
+    #chart .grid-line.zero { stroke: var(--g300); }
+    #chart .stock-dot { fill: var(--navy); stroke: var(--white); stroke-width: 1.5; }
+    #chart .stock-hit { fill: transparent; cursor: pointer; }
+    #chart .mvl-marker { cursor: grab; }
+    #chart .mvl-marker:active { cursor: grabbing; }
+    .mvp-pulse { animation: mvpPulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes mvpPulse {
+      0% { transform: scale(1); opacity: 1; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
     }
 
-    .fallback p {
-      margin-bottom: 1.5rem;
-      font-size: 1.1rem;
+    .chart-foot {
+      margin-top: 14px; font-size: .8rem; color: var(--g500); line-height: 1.65;
+    }
+    .chart-foot strong { color: var(--g700); }
+
+    .tooltip {
+      position: absolute; z-index: 20; pointer-events: none;
+      background: var(--g900); color: var(--g100);
+      font-family: var(--mono); font-size: .72rem; line-height: 1.6;
+      padding: 8px 12px; border-radius: 8px;
+      box-shadow: var(--shadow-xl);
+      opacity: 0; transform: translateY(4px);
+      transition: opacity .15s ease, transform .15s ease;
+      white-space: nowrap;
+    }
+    .tooltip.show { opacity: 1; transform: translateY(0); }
+    .tooltip b { color: var(--white); }
+    .tooltip i { font-style: normal; color: var(--emerald-light); }
+
+    .overlay {
+      position: absolute; inset: 0; z-index: 15;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; text-align: center; padding: 24px;
+      background: rgb(255 255 255 / .88);
+      backdrop-filter: blur(3px);
+      border-radius: 10px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay .o-icon { font-size: 2.2rem; }
+    .overlay .o-title { font-weight: 700; color: var(--navy); font-size: 1.02rem; }
+    .overlay .o-sub { font-size: .86rem; color: var(--g500); max-width: 380px; }
+
+    /* ---- Side panels ---- */
+    .side { display: flex; flex-direction: column; gap: 22px; }
+
+    .filter-input {
+      width: 100%; font-family: var(--mono); font-size: .8rem;
+      color: var(--g700); background: var(--g50);
+      border: 1px solid var(--g200); border-radius: 8px;
+      padding: 8px 12px; outline: none;
+      transition: border-color 200ms ease;
+    }
+    .filter-input:focus { border-color: var(--emerald); }
+
+    .chips-scroll {
+      max-height: 252px; overflow-y: auto;
+      display: flex; flex-wrap: wrap; gap: 7px;
+      padding: 4px 2px; margin-top: 12px;
+    }
+    .chips-scroll::-webkit-scrollbar { width: 8px; }
+    .chips-scroll::-webkit-scrollbar-thumb { background: var(--g200); border-radius: 4px; }
+    .chips-scroll::-webkit-scrollbar-thumb:hover { background: var(--g300); }
+    .stk {
+      font-family: var(--mono); font-size: .74rem; font-weight: 600;
+      color: var(--navy); background: var(--white);
+      border: 1px solid var(--g200); border-radius: 8px;
+      padding: 5px 10px; cursor: pointer; user-select: none;
+      transition: all 180ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .stk:hover { border-color: var(--emerald); color: var(--emerald); transform: translateY(-1px); }
+    .stk.on {
+      background: var(--grad); color: var(--white); border-color: transparent;
+      box-shadow: 0 3px 8px -2px rgb(5 150 105 / .4);
+    }
+    .stk.disabled {
+      opacity: .35; cursor: not-allowed;
+      transform: none; border-color: var(--g200); color: var(--g400);
+    }
+    .picker-hint {
+      margin-top: 12px; font-size: .78rem; color: var(--g500);
     }
 
-    .download-btn {
-      display: inline-block;
-      padding: 14px 28px;
-      background: #667eea;
-      color: white;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 1rem;
-      transition: all 0.2s ease;
-      min-height: 44px;
-      min-width: 44px;
+    .mu-value {
+      font-family: var(--mono); font-size: 1.5rem; font-weight: 700;
+      color: var(--navy); letter-spacing: -.02em;
+    }
+    .mu-value small { font-size: .78rem; font-weight: 500; color: var(--g500); }
+    .mu-annual {
+      font-family: var(--mono); font-size: .74rem; color: var(--g400); margin-top: 2px;
+    }
+    .mu-annual b { color: var(--g600); font-weight: 600; }
+
+    input[type=range].mu-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--emerald) 100%);
+      outline: none; margin: 18px 0 6px; cursor: pointer;
+    }
+    input[type=range].mu-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--white); border: 3px solid var(--emerald);
+      box-shadow: var(--shadow-lg); cursor: grab;
+      transition: transform 150ms ease;
+    }
+    input[type=range].mu-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+    input[type=range].mu-slider::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--white); border: 3px solid var(--emerald);
+      box-shadow: var(--shadow-lg); cursor: grab;
+    }
+    input[type=range].mu-slider:disabled { opacity: .4; cursor: not-allowed; }
+    .slider-ends {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: .68rem; color: var(--g400);
     }
 
-    .download-btn:hover {
-      background: #5a67d8;
-      transform: translateY(-1px);
+    .mode-row { display: flex; gap: 8px; margin-top: 16px; }
+    .mode-btn {
+      flex: 1; font-family: var(--font); font-size: .8rem; font-weight: 600;
+      color: var(--g600); background: var(--g50);
+      border: 2px solid var(--g100); border-radius: 10px;
+      padding: 8px 10px; cursor: pointer;
+      transition: all 200ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .mode-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .mode-btn.active {
+      background: var(--grad); color: var(--white); border-color: transparent;
+      box-shadow: 0 4px 10px -3px rgb(5 150 105 / .4);
     }
 
-    .download-btn:focus {
-      outline: 2px solid #ffd700;
-      outline-offset: 2px;
+    .check-row {
+      display: flex; align-items: center; gap: 9px; margin-top: 16px;
+      font-size: .82rem; color: var(--g600); cursor: pointer; user-select: none;
+    }
+    .check-row input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
+    .check-row:hover { color: var(--g800); }
+
+    /* ---- Weights panel ---- */
+    .weights-panel { grid-column: 1 / -1; }
+    .readouts {
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
+      font-family: var(--mono); font-size: .8rem; color: var(--g600);
+    }
+    .readouts b { color: var(--navy); font-weight: 700; }
+    .readouts .ann { color: var(--g400); font-size: .74rem; }
+
+    .wrows { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .wrow { display: grid; grid-template-columns: 52px 1fr 84px; align-items: center; gap: 12px; }
+    .wname { font-family: var(--mono); font-size: .76rem; font-weight: 600; color: var(--g700); }
+    .wtrack {
+      position: relative; height: 22px;
+      background: linear-gradient(90deg, var(--g50) 0%, var(--g100) 100%);
+      border-radius: 6px; overflow: hidden;
+    }
+    .wzero { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--g300); z-index: 2; }
+    .wbar { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; z-index: 1; }
+    .wbar.long { background: linear-gradient(90deg, var(--navy) 0%, var(--emerald) 100%); }
+    .wbar.short { background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%); }
+    .wval {
+      font-family: var(--mono); font-size: .78rem; font-weight: 600;
+      color: var(--navy); text-align: right; white-space: nowrap;
+    }
+    .wval.short { color: var(--orange); }
+    .wfoot {
+      margin-top: 16px; font-size: .78rem; color: var(--g500); line-height: 1.65;
+    }
+    .wempty {
+      padding: 26px; text-align: center; font-size: .9rem; color: var(--g500);
+      background: var(--g50); border-radius: 10px; margin-top: 14px;
     }
 
-    /* Mobile optimizations */
+    /* ---- Footer ---- */
+    .footer {
+      border-top: 1px solid var(--g100); padding: 38px 0;
+      text-align: center; font-size: .86rem; color: var(--g500);
+    }
+    .footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    .footer a:hover { color: var(--emerald); }
+    .footer-links {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px;
+      margin-top: 12px; font-size: .82rem;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1080px) {
+      .app-grid { grid-template-columns: 1fr; }
+      .chart-panel { grid-row: auto; }
+    }
     @media (max-width: 768px) {
-      .pdf-container {
-        padding: 5px;
-      }
-
-      .pdf-embed, .fallback {
-        border-radius: 4px;
-      }
+      .app-head { padding: 44px 0 36px; }
+      .app { padding: 22px 16px 44px; }
+      .panel { padding: 16px; }
+      .legend .drag-hint { display: none; }
     }
-
     @media (max-width: 480px) {
-      .pdf-container {
-        padding: 0;
-        background: white;
-      }
-
-      .pdf-embed, .fallback {
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      html, body {
-        background: white;
-      }
+      .back-link { font-size: .84rem; padding: 7px 13px; }
+      .mu-value { font-size: 1.3rem; }
+      .wrow { grid-template-columns: 44px 1fr 76px; gap: 8px; }
     }
 
-    /* Print styles */
-    @media print {
-      .pdf-container {
-        padding: 0;
-        background: white;
-      }
-
-      .pdf-embed {
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      html, body {
-        background: white;
-      }
-    }
-
-    /* Reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
-      * {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="pdf-container">
-    <embed
-      src="report.pdf"
-      type="application/pdf"
-      class="pdf-embed"
-      aria-label="Portfolio Optimization System report PDF document"
-      title="Portfolio Optimization Report"
-    >
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="data.js"></script>
 
-    <div class="fallback" id="fallback">
-      <h1>Report Preview</h1>
-      <p>Your browser doesn't support embedded PDFs, but you can still access the report.</p>
-      <a href="report.pdf" class="download-btn" download="report.pdf" target="_blank">
-        📄 View Report
-      </a>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../index.html#projects">← Back to Portfolio</a>
+      <a class="brand-link" href="../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
     </div>
-  </div>
+  </header>
+
+  <!-- App header -->
+  <section class="app-head">
+    <div class="container">
+      <span class="eyebrow rise d1">Markowitz mean-variance · in your browser</span>
+      <h1 class="rise d2">Frontier</h1>
+      <p class="tagline rise d2">The thesis, made touchable — drag the frontier</p>
+      <div class="head-stats rise d3">
+        <span><i>87</i> anonymous stocks</span>
+        <span><i>261</i> weekly returns</span>
+        <span>closed-form <i>MVP / MVL</i> math</span>
+        <span>zero dependencies</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <main class="app">
+    <div class="app-grid">
+
+      <!-- Chart -->
+      <section class="panel chart-panel" aria-label="Risk-return chart">
+        <div class="panel-head">
+          <h2 class="panel-title">Risk — Return</h2>
+          <span class="badge" id="selBadge">3 / 10 stocks</span>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><span class="lg-line"></span>efficient frontier</span>
+          <span><span class="lg-dash"></span>inefficient branch</span>
+          <span><span class="lg-dot"></span>stock</span>
+          <span><span class="lg-dot mvp"></span>MVP</span>
+          <span><span class="lg-dot mvl"></span>your portfolio</span>
+          <span class="lg-ghost-item off" id="ghostLegend"><span class="lg-ghost"></span>all 87 stocks</span>
+          <span class="drag-hint">drag the chart to set μ*</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 860 540" role="img" aria-label="Mean-variance chart: portfolio risk on the horizontal axis, portfolio return on the vertical axis, with the frontier hyperbola, the minimum variance portfolio, your portfolio, and the selected stocks."></svg>
+          <div class="tooltip" id="tooltip"></div>
+          <div class="overlay hidden" id="overlay"></div>
+        </div>
+        <p class="chart-foot">
+          <strong>Weekly sample statistics</strong> over 261 weeks, straight from the data.
+          <strong>Shorts are allowed</strong> — the model honours exactly two constraints:
+          weights sum to one, and the target return. The math is the closed-form
+          Markowitz solution from the thesis (ch. 3).
+        </p>
+      </section>
+
+      <!-- Side: stock picker -->
+      <aside class="side">
+        <section class="panel" aria-label="Stock picker">
+          <div class="panel-head">
+            <h2 class="panel-title">Stocks</h2>
+            <span class="badge" id="pickBadge">3 / 10</span>
+          </div>
+          <input class="filter-input" id="filterInput" type="text" placeholder="filter — try “V4”…" aria-label="Filter stocks">
+          <div class="chips-scroll" id="chips"></div>
+          <p class="picker-hint">Pick 2–10 stocks. The dots on the chart are clickable too.</p>
+        </section>
+
+        <!-- Side: target return -->
+        <section class="panel" aria-label="Target return">
+          <div class="panel-head">
+            <h2 class="panel-title">Portfolio</h2>
+            <span class="badge" id="modeBadge">MVL</span>
+          </div>
+          <div class="mu-value" id="muValue">μ* = —</div>
+          <div class="mu-annual" id="muAnnual"></div>
+          <input class="mu-slider" id="muSlider" type="range" step="0.0000005" aria-label="Target return">
+          <div class="slider-ends"><span id="muLo"></span><span id="muHi"></span></div>
+          <div class="mode-row">
+            <button class="mode-btn active" id="modeMvl" type="button">Target return</button>
+            <button class="mode-btn" id="modeMvp" type="button">MVP</button>
+          </div>
+          <label class="check-row" id="ghostRow">
+            <input type="checkbox" id="ghostToggle">
+            Compare with all 87 stocks
+          </label>
+        </section>
+      </aside>
+
+      <!-- Weights -->
+      <section class="panel weights-panel" aria-label="Portfolio weights">
+        <div class="panel-head">
+          <h2 class="panel-title">Weights</h2>
+          <span class="badge ok" id="sumBadge">Σw = 1</span>
+        </div>
+        <div class="readouts" id="readouts"></div>
+        <div class="wrows" id="wrows"></div>
+        <p class="wfoot" id="wfoot"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Frontier — the thesis made touchable. Built on the M.Sc. project
+      <a href="../../index.html">Priyanshu Gupta</a> (IIT Guwahati, April 2022).
+      <div class="footer-links">
+        <a href="report/">Read the report</a>
+        <a href="about/">About this project</a>
+        <a href="src/code/portfolio.R" download>R source</a>
+        <a href="src/data/stockdata.xlsx" download>Data</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    // Simple fallback detection
-    document.addEventListener('DOMContentLoaded', function() {
-      const embed = document.querySelector('.pdf-embed');
-      const fallback = document.getElementById('fallback');
+    /* MATH-BEGIN — pure functions, no DOM. Mirrors thesis ch. 3 / portfolio.R. */
 
-      // Check if PDF loaded after a reasonable delay
-      setTimeout(() => {
-        try {
-          // If embed has no content or plugins aren't supported, show fallback
-          if (!embed.contentDocument && navigator.mimeTypes['application/pdf']?.enabledPlugin == null) {
-            embed.style.display = 'none';
-            fallback.style.display = 'block';
+    // Gauss-Jordan inverse with partial pivoting (k up to 87 is fine).
+    function gjInverse(C) {
+      const k = C.length;
+      const A = C.map((row, i) => row.concat(Array.from({ length: k }, (_, j) => (i === j ? 1 : 0))));
+      for (let col = 0; col < k; col++) {
+        let piv = col;
+        for (let r = col + 1; r < k; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        if (Math.abs(A[piv][col]) < 1e-13) return null; // singular
+        const tmp = A[col]; A[col] = A[piv]; A[piv] = tmp;
+        const d = A[col][col];
+        for (let j = 0; j < 2 * k; j++) A[col][j] /= d;
+        for (let r = 0; r < k; r++) {
+          if (r !== col && A[r][col] !== 0) {
+            const f = A[r][col];
+            for (let j = 0; j < 2 * k; j++) A[r][j] -= f * A[col][j];
           }
-        } catch (e) {
-          // If we can't check, assume it's working (most browsers support PDFs now)
         }
-      }, 1000);
-
-      // Handle offline state
-      if (!navigator.onLine) {
-        embed.style.display = 'none';
-        fallback.style.display = 'block';
-        fallback.querySelector('p').textContent = 'You appear to be offline. Please check your connection.';
       }
-    });
+      return A.map(row => row.slice(k));
+    }
 
-    // Handle orientation changes on mobile
-    window.addEventListener('orientationchange', () => {
-      setTimeout(() => window.scrollTo(0, 0), 100);
-    });
+    // Closed-form Markowitz solution for a subset of stocks.
+    // Returns the scalars p, q, s, d and the MVL weight decomposition
+    // w(mu) = mu * A + B, plus the MVP. Returns {error} when unusable.
+    function solveSubset(mu, cov, indices) {
+      const k = indices.length;
+      const C = indices.map(i => indices.map(j => cov[i][j]));
+      const m = indices.map(i => mu[i]);
+      const Cinv = gjInverse(C);
+      if (!Cinv) return { error: 'singular' };
+      const mCinv = new Array(k), uCinv = new Array(k);
+      for (let j = 0; j < k; j++) {
+        let a = 0, b = 0;
+        for (let i = 0; i < k; i++) { a += m[i] * Cinv[i][j]; b += Cinv[i][j]; }
+        mCinv[j] = a; uCinv[j] = b;
+      }
+      let p = 0, q = 0, s = 0;
+      for (let j = 0; j < k; j++) { p += m[j] * mCinv[j]; q += uCinv[j] * m[j]; s += uCinv[j]; }
+      const d = p * s - q * q;
+      if (!isFinite(d) || d <= 0) return { error: 'degenerate' };
+      const A = new Array(k), B = new Array(k);
+      for (let j = 0; j < k; j++) {
+        A[j] = (s * mCinv[j] - q * uCinv[j]) / d;
+        B[j] = (p * uCinv[j] - q * mCinv[j]) / d;
+      }
+      const wMVP = uCinv.map(v => v / s);
+      return {
+        k, Cinv, mCinv, uCinv, p, q, s, d, A, B,
+        muMVP: q / s, varMVP: 1 / s, sigmaMVP: Math.sqrt(1 / s),
+        wMVP: wMVP,
+        wAt: function (muT) { return A.map((a, j) => muT * a + B[j]); },
+        varAt: function (muT) { return (s * muT * muT - 2 * q * muT + p) / d; },
+        sigmaAt: function (muT) { return Math.sqrt(Math.max(0, (s * muT * muT - 2 * q * muT + p) / d)); }
+      };
+    }
+
+    /* MATH-END */
+
+    (function () {
+      'use strict';
+
+      var D = window.FRONTIER_DATA;
+      var NS = 'http://www.w3.org/2000/svg';
+      var svg = document.getElementById('chart');
+      var tooltip = document.getElementById('tooltip');
+      var overlay = document.getElementById('overlay');
+
+      // Geometry
+      var VBW = 860, VBH = 540;
+      var MG = { t: 26, r: 26, b: 52, l: 78 };
+      var PW = VBW - MG.l - MG.r, PH = VBH - MG.t - MG.b;
+
+      var state = {
+        selected: [3, 17, 42],
+        muTarget: null,
+        mode: 'mvl',           // 'mvl' | 'mvp'
+        ghost: false,
+        filter: ''
+      };
+
+      var sol = null;           // current subset solution
+      var ghostSol = null;      // full-universe solution, computed once
+
+      var stockName = function (i) { return 'V' + (i + 1); };
+      var stockSigma = function (i) { return Math.sqrt(D.cov[i][i]); };
+
+      /* ---------- helpers ---------- */
+
+      function el(name, attrs, parent) {
+        var e = document.createElementNS(NS, name);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function fmtTick(v) {
+        if (Math.abs(v) < 5e-7) return '0';
+        var s = v.toFixed(4);
+        return s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      }
+      function fmt4(x) {
+        var s = (x < 0 ? '−' : '') + Math.abs(x).toFixed(4);
+        return s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      }
+      function fmtW(x) { return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(3); }
+      function fmtPct(x) { return (x * 100).toFixed(1) + '%'; }
+      function niceTicks(lo, hi, count) {
+        var range = hi - lo, step = range / Math.max(1, count), mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+        var norm = step / mag, nice;
+        if (norm < 1.5) nice = 1; else if (norm < 3) nice = 2; else if (norm < 7) nice = 5; else nice = 10;
+        var s = nice * mag, ticks = [], start = Math.ceil(lo / s) * s;
+        for (var v = start; v <= hi + s * 1e-6; v += s) ticks.push(v);
+        return ticks;
+      }
+
+      /* ---------- scale (recomputed per render) ---------- */
+      var xs = { lo: 0, hi: 1 }, ys = { lo: 0, hi: 1 };
+      function sx(sigma) { return MG.l + ((sigma - xs.lo) / (xs.hi - xs.lo)) * PW; }
+      function sy(mu) { return MG.t + PH - ((mu - ys.lo) / (ys.hi - ys.lo)) * PH; }
+      function yToMu(py) { return ys.lo + ((MG.t + PH - py) / PH) * (ys.hi - ys.lo); }
+
+      /* ---------- core recompute ---------- */
+
+      function currentMu() {
+        if (!sol) return 0;
+        return state.mode === 'mvp' ? sol.muMVP : state.muTarget;
+      }
+      function currentWeights() {
+        if (!sol) return null;
+        return state.mode === 'mvp' ? sol.wMVP : sol.wAt(state.muTarget);
+      }
+
+      function recompute() {
+        sol = null;
+        state.bounds = null;
+        if (state.selected.length >= 2) {
+          var r = solveSubset(D.mu, D.cov, state.selected);
+          if (!r.error) sol = r; else sol = { error: r.error };
+        }
+        if (sol && !sol.error) {
+          var mus = state.selected.map(function (i) { return D.mu[i]; });
+          var muMin = Math.min.apply(null, mus), muMax = Math.max.apply(null, mus);
+          var lo = Math.min(muMin, sol.muMVP) - 0.0012;
+          var hi = Math.max(muMax, sol.muMVP) + 0.0012;
+          if (state.muTarget === null || state.muTarget < lo || state.muTarget > hi) {
+            // default: partway up the efficient branch
+            state.muTarget = sol.muMVP + 0.5 * Math.max(0, muMax - sol.muMVP);
+          }
+          state.muTarget = Math.min(hi, Math.max(lo, state.muTarget));
+          state.bounds = { lo: lo, hi: hi };
+        }
+      }
+
+      /* ---------- chart rendering ---------- */
+
+      var dyn = {}; // dynamic elements for cheap updates while dragging
+
+      function renderChart() {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        dyn = {};
+
+        if (!sol || sol.error) { renderOverlay(); return; }
+        overlay.classList.add('hidden');
+
+        var sel = state.selected, sig = sel.map(function (i) { return stockSigma(i); });
+
+        // Y domain == slider bounds, so the MVL marker never clips while dragging
+        ys.lo = state.bounds.lo;
+        ys.hi = state.bounds.hi;
+
+        var maxSigma = Math.max.apply(null, sig);
+        var N = 220, i, muT, sg, maxFrontier = 0;
+        for (i = 0; i <= N; i++) {
+          muT = ys.lo + (ys.hi - ys.lo) * i / N;
+          sg = sol.sigmaAt(muT);
+          if (sg > maxFrontier) maxFrontier = sg;
+        }
+        xs.lo = 0;
+        xs.hi = Math.max(maxSigma, maxFrontier) * 1.08;
+
+        var defs = el('defs', {}, svg);
+        var clip = el('clipPath', { id: 'plotClip' }, defs);
+        el('rect', { x: MG.l, y: MG.t, width: PW, height: PH }, clip);
+
+        // gridlines + ticks
+        var xt = niceTicks(xs.lo, xs.hi, 6), yt = niceTicks(ys.lo, ys.hi, 6);
+        xt.forEach(function (v) {
+          var x = sx(v);
+          if (v < xs.lo || v > xs.hi) return;
+          el('line', { x1: x, y1: MG.t, x2: x, y2: MG.t + PH, class: 'grid-line' }, svg);
+          var t = el('text', { x: x, y: MG.t + PH + 18, 'text-anchor': 'middle', class: 'axis-text' }, svg);
+          t.textContent = fmtTick(v);
+        });
+        yt.forEach(function (v) {
+          var y = sy(v);
+          el('line', { x1: MG.l, y1: y, x2: MG.l + PW, y2: y, class: 'grid-line' + (Math.abs(v) < 1e-9 ? ' zero' : '') }, svg);
+          var t = el('text', { x: MG.l - 10, y: y + 4, 'text-anchor': 'end', class: 'axis-text' }, svg);
+          t.textContent = fmtTick(v);
+        });
+        el('rect', { x: MG.l, y: MG.t, width: PW, height: PH, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.5, rx: 8 }, svg);
+
+        var tx = el('text', { x: MG.l + PW / 2, y: VBH - 12, 'text-anchor': 'middle', class: 'axis-title' }, svg);
+        tx.textContent = 'σ · weekly risk';
+        var ty = el('text', { x: 20, y: MG.t + PH / 2, 'text-anchor': 'middle', class: 'axis-title', transform: 'rotate(-90 20 ' + (MG.t + PH / 2) + ')' }, svg);
+        ty.textContent = 'μ · weekly return';
+
+        // drag surface — below the data group so dots/markers stay interactive
+        var bg = el('rect', { x: MG.l, y: MG.t, width: PW, height: PH, fill: 'transparent' }, svg);
+        attachDrag(bg);
+
+        var g = el('g', { 'clip-path': 'url(#plotClip)' }, svg);
+
+        // ghost frontier (all 87)
+        if (state.ghost && ghostSol && !ghostSol.error) {
+          var gPath = '';
+          for (i = 0; i <= N; i++) {
+            muT = ys.lo + (ys.hi - ys.lo) * i / N;
+            var gsg = ghostSol.sigmaAt(muT);
+            gPath += (i === 0 ? 'M' : 'L') + sx(gsg).toFixed(2) + ' ' + sy(muT).toFixed(2);
+          }
+          el('path', { d: gPath, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .65 }, g);
+        }
+
+        // frontier — split at MVP into inefficient (dashed, faint) and efficient (solid)
+        var muLo = ys.lo, muHi = ys.hi, inef = '', eff = '', seenEff = false;
+        for (i = 0; i <= N; i++) {
+          muT = muLo + (muHi - muLo) * i / N;
+          sg = sol.sigmaAt(muT);
+          var px = sx(sg).toFixed(2), py = sy(muT).toFixed(2);
+          if (muT < sol.muMVP) inef += (inef === '' ? 'M' : 'L') + px + ' ' + py;
+          else { eff += (eff === '' ? 'M' : 'L') + px + ' ' + py; seenEff = true; }
+        }
+        if (inef) el('path', { d: inef, fill: 'none', stroke: '#059669', 'stroke-width': 2.5, 'stroke-dasharray': '6 5', opacity: .35 }, g);
+        if (eff) el('path', { d: eff, fill: 'none', stroke: '#059669', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, g);
+
+        // guide line + MVL marker (dynamic)
+        dyn.guide = el('line', { stroke: '#ea580c', 'stroke-width': 1.5, 'stroke-dasharray': '4 5', opacity: .55 }, g);
+        var mg = el('g', { class: 'mvl-marker' }, g);
+        el('circle', { r: 10, fill: 'rgba(234,88,12,.18)' }, mg);
+        el('circle', { r: 6, fill: '#ea580c', stroke: '#fff', 'stroke-width': 2 }, mg);
+        var ml = el('text', { class: 'axis-text', 'font-weight': 700, fill: '#ea580c', dy: -14, 'text-anchor': 'middle' }, mg);
+        ml.textContent = 'you';
+        dyn.marker = mg;
+
+        // MVP marker
+        var mvpG = el('g', {}, g);
+        el('circle', { r: 6, fill: 'rgba(5,150,105,.35)', class: 'mvp-pulse' }, mvpG);
+        var mvpDot = el('circle', { r: 5.5, fill: '#059669', stroke: '#fff', 'stroke-width': 2, style: 'cursor:pointer' }, mvpG);
+        mvpDot.addEventListener('click', function (e) { e.stopPropagation(); setMode('mvp'); });
+        var mvpT = el('text', { class: 'axis-text', 'font-weight': 700, fill: '#059669', dy: -14, 'text-anchor': 'middle' }, mvpG);
+        mvpT.textContent = 'MVP';
+        mvpG.setAttribute('transform', 'translate(' + sx(sol.sigmaMVP).toFixed(2) + ' ' + sy(sol.muMVP).toFixed(2) + ')');
+        mvpG.style.cursor = 'pointer';
+
+        // stock dots + hit targets
+        sel.forEach(function (idx) {
+          var cx = sx(stockSigma(idx)), cy = sy(D.mu[idx]);
+          el('circle', { cx: cx, cy: cy, r: 4.5, class: 'stock-dot' }, g);
+          var hit = el('circle', { cx: cx, cy: cy, r: 13, class: 'stock-hit' }, g);
+          (function (idx, hit) {
+            hit.addEventListener('pointerenter', function () { showTooltip(idx); });
+            hit.addEventListener('pointermove', function (e) { moveTooltip(e); });
+            hit.addEventListener('pointerleave', hideTooltip);
+            hit.addEventListener('click', function (e) { e.stopPropagation(); toggleStock(idx); });
+          })(idx, hit);
+        });
+
+        attachDrag(dyn.marker);
+
+        updateDynamic();
+      }
+
+      function updateDynamic() {
+        if (!sol || sol.error) return;
+        var mu = currentMu(), sg = sol.sigmaAt(mu);
+        dyn.marker.setAttribute('transform', 'translate(' + sx(sg).toFixed(2) + ' ' + sy(mu).toFixed(2) + ')');
+        dyn.guide.setAttribute('x1', MG.l);
+        dyn.guide.setAttribute('y1', sy(mu).toFixed(2));
+        dyn.guide.setAttribute('x2', sx(sg).toFixed(2));
+        dyn.guide.setAttribute('y2', sy(mu).toFixed(2));
+      }
+
+      function attachDrag(node) {
+        node.addEventListener('pointerdown', function (e) {
+          if (!sol || sol.error) return;
+          e.preventDefault();
+          node.setPointerCapture(e.pointerId);
+          if (state.mode !== 'mvl') setMode('mvl');
+          var move = function (ev) {
+            var pt = svgPoint(ev);
+            var mu = Math.min(state.bounds.hi, Math.max(state.bounds.lo, yToMu(pt.y)));
+            state.muTarget = mu;
+            updateTargetCard();
+            updateDynamic();
+            renderWeights();
+          };
+          var up = function () {
+            node.removeEventListener('pointermove', move);
+            node.removeEventListener('pointerup', up);
+            node.removeEventListener('pointercancel', up);
+          };
+          node.addEventListener('pointermove', move);
+          node.addEventListener('pointerup', up);
+          node.addEventListener('pointercancel', up);
+          move(e);
+        });
+      }
+      function svgPoint(e) {
+        var r = svg.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width * VBW, y: (e.clientY - r.top) / r.height * VBH };
+      }
+
+      /* ---------- tooltip ---------- */
+      function showTooltip(idx) {
+        tooltip.innerHTML = '<b>' + stockName(idx) + '</b> · σ ' + fmt4(stockSigma(idx)) + ' · μ ' + fmt4(D.mu[idx]) +
+          '<br><i>click to toggle</i>';
+        tooltip.classList.add('show');
+      }
+      function moveTooltip(e) {
+        var wrap = svg.parentElement.getBoundingClientRect();
+        var x = e.clientX - wrap.left + 14, y = e.clientY - wrap.top - 10;
+        if (x > wrap.width - 190) x -= 210;
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      }
+      function hideTooltip() { tooltip.classList.remove('show'); }
+
+      /* ---------- overlay states ---------- */
+      function renderOverlay() {
+        var o = overlay;
+        o.classList.remove('hidden');
+        if (!D) {
+          o.innerHTML = '<div class="o-icon">📡</div><div class="o-title">Couldn\'t load the data</div>' +
+            '<div class="o-sub">data.js failed to load. Try a refresh.</div>';
+          return;
+        }
+        if (state.selected.length < 2) {
+          o.innerHTML = '<div class="o-icon">🫧</div><div class="o-title">Pick at least two stocks</div>' +
+            '<div class="o-sub">The frontier needs a covariance matrix to curve. ' +
+            'Use the chips on the right, or click dots once they appear.</div>';
+        } else {
+          o.innerHTML = '<div class="o-icon">🧮</div><div class="o-title">This combination doesn\'t compute</div>' +
+            '<div class="o-sub">The covariance matrix for this selection came out singular (or degenerate) — ' +
+            'the stocks are too alike. Try a different combination.</div>';
+        }
+      }
+
+      /* ---------- picker ---------- */
+      function renderPicker() {
+        var chips = document.getElementById('chips');
+        chips.innerHTML = '';
+        for (var i = 0; i < D.n; i++) {
+          var name = stockName(i);
+          if (state.filter && name.toLowerCase().indexOf(state.filter.toLowerCase()) === -1) continue;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'stk';
+          var on = state.selected.indexOf(i) !== -1;
+          var full = state.selected.length >= 10;
+          if (on) b.classList.add('on');
+          else if (full) { b.classList.add('disabled'); b.title = 'Max 10 stocks — remove one first'; }
+          b.textContent = name;
+          if (!( !on && full )) {
+            (function (idx) { b.addEventListener('click', function () { toggleStock(idx); }); })(i);
+          }
+          chips.appendChild(b);
+        }
+        var cnt = state.selected.length + ' / 10';
+        document.getElementById('pickBadge').textContent = cnt;
+        document.getElementById('selBadge').textContent = cnt + ' stocks';
+      }
+
+      function toggleStock(idx) {
+        var pos = state.selected.indexOf(idx);
+        if (pos !== -1) state.selected.splice(pos, 1);
+        else {
+          if (state.selected.length >= 10) return;
+          state.selected.push(idx);
+          state.selected.sort(function (a, b) { return a - b; });
+        }
+        if (state.mode === 'mvp' && state.selected.length < 2) setMode('mvl');
+        recompute();
+        renderAll();
+      }
+
+      /* ---------- target card ---------- */
+      var slider = document.getElementById('muSlider');
+      function updateTargetCard() {
+        var badge = document.getElementById('modeBadge');
+        if (!sol || sol.error || !state.bounds) {
+          document.getElementById('muValue').textContent = 'μ* = —';
+          document.getElementById('muAnnual').textContent = '';
+          slider.disabled = true;
+          document.getElementById('muLo').textContent = '';
+          document.getElementById('muHi').textContent = '';
+          document.getElementById('modeMvl').classList.remove('active');
+          document.getElementById('modeMvp').classList.remove('active');
+          badge.textContent = '—';
+          badge.className = 'badge';
+          return;
+        }
+        var mu = currentMu();
+        document.getElementById('muValue').innerHTML =
+          state.mode === 'mvp' ? 'μ<sub>MVP</sub> = ' + fmt4(mu) :
+          'μ* = ' + fmt4(mu) + ' <small>weekly</small>';
+        document.getElementById('muAnnual').innerHTML = '≈ <b>' + fmtPct(mu * 52) + '</b> annualized (×52)';
+        slider.min = state.bounds ? state.bounds.lo : 0;
+        slider.max = state.bounds ? state.bounds.hi : 1;
+        slider.value = state.muTarget;
+        slider.disabled = state.mode === 'mvp' || !sol || !!sol.error;
+        document.getElementById('muLo').textContent = state.bounds ? fmtTick(state.bounds.lo) : '';
+        document.getElementById('muHi').textContent = state.bounds ? fmtTick(state.bounds.hi) : '';
+        document.getElementById('modeMvl').classList.toggle('active', state.mode === 'mvl');
+        document.getElementById('modeMvp').classList.toggle('active', state.mode === 'mvp');
+        badge.textContent = state.mode === 'mvp' ? 'MVP · min variance' : 'MVL · min variance line';
+        badge.className = 'badge' + (state.mode === 'mvp' ? ' ok' : '');
+      }
+      slider.addEventListener('input', function () {
+        if (state.mode !== 'mvl') setMode('mvl');
+        state.muTarget = parseFloat(slider.value);
+        updateTargetCard();
+        updateDynamic();
+        renderWeights();
+      });
+      function setMode(m) {
+        state.mode = m;
+        updateTargetCard();
+        updateDynamic();
+        renderWeights();
+      }
+      document.getElementById('modeMvl').addEventListener('click', function () { setMode('mvl'); });
+      document.getElementById('modeMvp').addEventListener('click', function () { setMode('mvp'); });
+
+      document.getElementById('ghostToggle').addEventListener('change', function () {
+        state.ghost = this.checked;
+        document.getElementById('ghostLegend').classList.toggle('off', !state.ghost);
+        renderChart();
+      });
+
+      document.getElementById('filterInput').addEventListener('input', function () {
+        state.filter = this.value;
+        renderPicker();
+      });
+
+      /* ---------- weights panel ---------- */
+      function renderWeights() {
+        var rows = document.getElementById('wrows');
+        var readouts = document.getElementById('readouts');
+        var foot = document.getElementById('wfoot');
+        var sumBadge = document.getElementById('sumBadge');
+
+        if (!sol || sol.error) {
+          readouts.innerHTML = '';
+          rows.innerHTML = '<div class="wempty">' + (state.selected.length < 2
+            ? 'Select at least two stocks to see weights.'
+            : 'This combination doesn\'t compute — try different stocks.') + '</div>';
+          foot.textContent = '';
+          sumBadge.textContent = 'Σw = —';
+          sumBadge.className = 'badge';
+          return;
+        }
+
+        var w = currentWeights();
+        var mu = currentMu(), sg = sol.sigmaAt(mu);
+        var sum = w.reduce(function (a, b) { return a + b; }, 0);
+
+        readouts.innerHTML =
+          '<span>μ <b>' + fmt4(mu) + '</b> weekly <span class="ann">· ' + fmtPct(mu * 52) + ' yr</span></span>' +
+          '<span>σ <b>' + fmt4(sg) + '</b> weekly <span class="ann">· ' + fmtPct(sg * Math.sqrt(52)) + ' yr</span></span>';
+
+        var idx = state.selected.slice().sort(function (a, b) {
+          return w[state.selected.indexOf(b)] - w[state.selected.indexOf(a)];
+        });
+        var wk = idx.map(function (i) { return w[state.selected.indexOf(i)]; });
+        var maxPos = 0, maxNeg = 0;
+        wk.forEach(function (v) { if (v > maxPos) maxPos = v; if (-v > maxNeg) maxNeg = -v; });
+        var total = maxPos + maxNeg || 1;
+        var zeroPct = (maxNeg / total) * 100;
+
+        var html = '';
+        for (var j = 0; j < idx.length; j++) {
+          var v = wk[j], short = v < 0;
+          var left, width;
+          if (short) { width = (-v / total) * 100; left = zeroPct - width; }
+          else { width = (v / total) * 100; left = zeroPct; }
+          html += '<div class="wrow"><span class="wname">' + stockName(idx[j]) + '</span>' +
+            '<span class="wtrack"><span class="wzero" style="left:' + zeroPct.toFixed(2) + '%"></span>' +
+            '<span class="wbar ' + (short ? 'short' : 'long') + '" style="left:' + Math.max(0, left).toFixed(2) + '%;width:' + width.toFixed(2) + '%"></span></span>' +
+            '<span class="wval' + (short ? ' short' : '') + '">' + fmtW(v) + '</span></div>';
+        }
+        rows.innerHTML = html;
+
+        var okSum = Math.abs(sum - 1) < 1e-9;
+        sumBadge.textContent = 'Σw = ' + sum.toFixed(9);
+        sumBadge.className = 'badge' + (okSum ? ' ok' : '');
+        sumBadge.title = okSum ? 'Weights sum to one — the budget constraint' : 'Weights should sum to one';
+
+        var shorts = wk.filter(function (v) { return v < 0; }).length;
+        foot.innerHTML = 'Shorts are allowed: the model honours exactly two constraints — ' +
+          'Σ weights = 1 and the target return' +
+          (state.mode === 'mvp' ? ' (the MVP needs only the first)' : '') + '. ' +
+          (shorts ? '<strong style="color:var(--orange)">' + shorts + ' short position' + (shorts > 1 ? 's' : '') + '</strong> — a negative weight hedges the rest.' :
+            'No short positions at this point.') +
+          ' Stats are weekly sample statistics over 261 weeks.';
+      }
+
+      /* ---------- render all ---------- */
+      function renderAll() {
+        renderPicker();
+        renderChart();
+        updateTargetCard();
+        renderWeights();
+      }
+
+      /* ---------- debug API + self-check (console) ---------- */
+      window.FRONTIER_DEBUG = {
+        data: D,
+        solve: function (indices) { return solveSubset(D.mu, D.cov, indices); },
+        full: null,
+        anchors: function () {
+          var all = this.full && !this.full.error ? this.full : solveSubset(D.mu, D.cov, Array.from({ length: D.n }, function (_, i) { return i; }));
+          var sub = solveSubset(D.mu, D.cov, [3, 17, 42, 60, 80]);
+          var w = sub.wAt(sub.muMVP);
+          var sum = w.reduce(function (a, b) { return a + b; }, 0);
+          return {
+            mvpReturn: all.muMVP,           // expect ≈ 0.00095683
+            mvpSigma: all.sigmaMVP,         // expect ≈ 0.009445
+            mvpVariance: all.varMVP,        // expect ≈ 8.9215e-05
+            subsetWeightSum: sum,           // expect 1 within 1e-9
+            mvlAtMvpVariance: sub.varAt(sub.muMVP),  // expect == varMVP
+            subsetMvpVariance: sub.varMVP
+          };
+        }
+      };
+
+      /* ---------- boot ---------- */
+      if (D) {
+        try {
+          ghostSol = solveSubset(D.mu, D.cov, Array.from({ length: D.n }, function (_, i) { return i; }));
+        } catch (e) { ghostSol = { error: 'failed' }; }
+        window.FRONTIER_DEBUG.full = ghostSol;
+
+        var row = document.getElementById('ghostRow');
+        if (!ghostSol || ghostSol.error) row.style.display = 'none';
+
+        recompute();
+        renderAll();
+
+        // console self-check — the three thesis anchors
+        try {
+          var a = window.FRONTIER_DEBUG.anchors();
+          console.info('[Frontier] math self-check — full-universe MVP: μ=' + a.mvpReturn +
+            ', σ=' + a.mvpSigma + ', var=' + a.mvpVariance +
+            ' | weights Σ=' + a.subsetWeightSum +
+            ' | MVL@μ_MVP var=' + a.mvlAtMvpVariance + ' vs MVP var=' + a.subsetMvpVariance);
+        } catch (e) { /* non-fatal */ }
+      } else {
+        renderOverlay();
+      }
+    })();
   </script>
 </body>
 </html>

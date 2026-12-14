@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio Optimization System | Priyanshu Gupta</title>
-  <meta name="description" content="Portfolio Optimization System — an advanced Markowitz model-based tool for optimizing portfolio allocation, comprehensive risk analysis, and return maximization strategies, built with Python and MATLAB.">
+  <title>Frontier — Interactive Markowitz Explorer | Priyanshu Gupta</title>
+  <meta name="description" content="Frontier turns the Portfolio Optimization M.Sc. thesis (IIT Guwahati, 2022) into an interactive explorer — the same closed-form Markowitz MVP/MVL math, running in the browser on 87 stocks × 261 weekly returns.">
 
   <!-- Fonts (same as main site) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +103,9 @@
     .eyebrow::before {
       content: ''; width: 8px; height: 8px; border-radius: 50%;
       background: var(--emerald-light);
+      animation: pulse 2s infinite;
     }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 
     .app-tile {
       width: 96px; height: 96px; margin: 0 auto 30px;
@@ -124,8 +126,8 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.4rem, 5.5vw, 3.7rem);
-      font-weight: 800; letter-spacing: -.03em; line-height: 1.08;
+      font-size: clamp(3.1rem, 7vw, 4.6rem);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
       background: var(--grad);
       -webkit-background-clip: text; background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -136,7 +138,7 @@
       font-weight: 600; color: var(--g700); margin-bottom: 22px;
     }
     .lede {
-      max-width: 660px; margin: 0 auto 30px;
+      max-width: 680px; margin: 0 auto 30px;
       color: var(--g600); font-size: 1.03rem; line-height: 1.75;
     }
     .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
@@ -157,7 +159,7 @@
       letter-spacing: .02em;
     }
 
-    /* Decorative concept chips */
+    /* Decorative frontier chips */
     .files-row {
       display: flex; justify-content: center; flex-wrap: wrap;
       gap: 12px; margin-top: 44px;
@@ -235,8 +237,10 @@
       margin-bottom: 10px; letter-spacing: -.01em;
     }
     .step p { font-size: .93rem; color: var(--g600); line-height: 1.7; max-width: 300px; }
+    .step p a { color: var(--emerald); font-weight: 600; text-decoration: none; }
+    .step p a:hover { text-decoration: underline; }
 
-    /* ---- Report card ---- */
+    /* ---- Thesis card ---- */
     .onefile-section { background: var(--g50); }
     .note-card {
       background: var(--white); border: 2px solid var(--g100);
@@ -262,6 +266,11 @@
     .facts li::before {
       content: '●'; position: absolute; left: 2px; top: 0;
       color: var(--emerald); font-size: .8rem;
+    }
+    .facts code, .notice code, .step p code {
+      font-family: var(--mono); background: var(--g100);
+      padding: 1px 6px; border-radius: 6px;
+      font-size: .84em; color: var(--navy);
     }
     .tree {
       background: var(--g900); border-radius: 12px;
@@ -390,31 +399,33 @@
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <span class="eyebrow rise d1">Financial Modeling · Report included</span>
+      <span class="eyebrow rise d1">Interactive Markowitz explorer · Live on this site</span>
       <div class="app-tile rise d2"><div class="app-tile-inner">📈</div></div>
-      <h1 class="rise d3">Portfolio Optimization System</h1>
-      <p class="tagline rise d3">Optimize allocation. Analyze risk. Maximize returns.</p>
+      <h1 class="rise d3">Frontier</h1>
+      <p class="tagline rise d3">The Markowitz frontier, made touchable</p>
       <p class="lede rise d4">
-        An advanced Markowitz model-based tool for optimizing portfolio
-        allocation, comprehensive risk analysis, and return maximization
-        strategies — built with Python and MATLAB, and written up in a full
-        report you can read right now.
+        Frontier was born from an M.Sc. thesis on portfolio optimization
+        (IIT Guwahati, April 2022). The math was derived on paper and computed
+        once in R — a single minimum-variance point, printed to a console.
+        Frontier runs the same closed-form MVP and MVL math in your browser,
+        on the same 87 stocks × 261 weekly returns, so anyone can grab the
+        frontier and drag it.
       </p>
       <ul class="chips rise d5" style="list-style: none;">
-        <li class="chip">Python</li>
-        <li class="chip">MATLAB</li>
-        <li class="chip">Financial Modeling</li>
-        <li class="chip">Data Analysis</li>
+        <li class="chip">R</li>
+        <li class="chip">JavaScript</li>
+        <li class="chip">Markowitz theory</li>
+        <li class="chip">Statistics</li>
       </ul>
-      <p class="subline rise d5">mean-variance optimization · risk-adjusted returns</p>
+      <p class="subline rise d5">closed-form math · 87 stocks × 261 weeks · zero dependencies</p>
       <p class="rise d5" style="margin-top: 30px;">
-        <a class="hero-btn" href="../report.pdf" download>Read the report →</a>
+        <a class="hero-btn" href="../">Open the explorer →</a>
       </p>
 
       <div class="files-row rise d6" aria-hidden="true">
-        <span class="file-chip">📊 expected returns</span>
-        <span class="file-chip">⚖️ risk analysis</span>
-        <span class="file-chip">🎯 allocation<em>→</em></span>
+        <span class="file-chip">📐 feasible-set hyperbola</span>
+        <span class="file-chip">🎯 MVP</span>
+        <span class="file-chip">μ*<em>→</em>weights</span>
       </div>
     </div>
   </section>
@@ -424,65 +435,116 @@
     <div class="container">
       <h2 class="section-title reveal">How it works</h2>
       <p class="section-sub reveal" style="--d:.08s;">
-        The Markowitz pipeline, from raw data to an allocation you can act on.
+        Three moves, and the thesis is under your fingers.
       </p>
       <div class="steps">
         <article class="step reveal" style="--d:.05s;">
           <span class="step-num" aria-hidden="true">01</span>
-          <div class="step-icon">📊</div>
+          <div class="step-icon">🫧</div>
           <p class="step-label">Step 01</p>
-          <h3>Model</h3>
-          <p>Asset data goes into the Markowitz model — expected returns,
-             variances and correlations set the mean-variance stage.</p>
+          <h3>Select stocks</h3>
+          <p>Pick 2–10 of the 87 stocks — chips or clickable dots — and the
+             frontier re-curves around your selection, instantly.</p>
         </article>
         <article class="step reveal" style="--d:.15s;">
           <span class="step-num" aria-hidden="true">02</span>
-          <div class="step-icon">⚖️</div>
+          <div class="step-icon">🎚️</div>
           <p class="step-label">Step 02</p>
-          <h3>Optimize</h3>
-          <p>The optimizer solves for the portfolio allocation that makes the
-             most of every unit of risk you're willing to take.</p>
+          <h3>Set your target return</h3>
+          <p>Drag the chart or slide the target μ*. Your portfolio follows
+             the minimum-variance line — or park it on the MVP and let
+             variance bottom out.</p>
         </article>
         <article class="step reveal" style="--d:.25s;">
           <span class="step-num" aria-hidden="true">03</span>
-          <div class="step-icon">🔎</div>
+          <div class="step-icon">📊</div>
           <p class="step-label">Step 03</p>
-          <h3>Analyze</h3>
-          <p>Comprehensive risk analysis pressure-tests the strategy before
-             any capital moves — and the numbers behind it are in the report.</p>
+          <h3>Read the weights</h3>
+          <p>Closed-form weights for the exact point you chose — longs in
+             emerald, shorts in orange, always summing to one.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- Python meets MATLAB -->
-  <section class="section onefile-section" id="report">
+  <!-- What's inside -->
+  <section class="section onefile-section" id="inside">
+    <div class="container">
+      <h2 class="section-title reveal">What's inside</h2>
+      <p class="section-sub reveal" style="--d:.08s;">
+        Theory, software, report, data — all of it open.
+      </p>
+      <div class="steps">
+        <article class="step reveal" style="--d:.05s;">
+          <span class="step-num" aria-hidden="true">01</span>
+          <div class="step-icon">📐</div>
+          <p class="step-label">Inside 01</p>
+          <h3>The theory</h3>
+          <p>The feasible-set hyperbola, the MVP closed form, and the Two
+             Fund Theorem — every curve on the chart is one of those three,
+             computed live.</p>
+        </article>
+        <article class="step reveal" style="--d:.15s;">
+          <span class="step-num" aria-hidden="true">02</span>
+          <div class="step-icon">🖥️</div>
+          <p class="step-label">Inside 02</p>
+          <h3>The R software</h3>
+          <p>The original M.Sc. code — the cleaned <code>portfolio.R</code>
+             that computed the thesis numbers. <a href="../src/code/portfolio.R" download>Take the source →</a></p>
+        </article>
+        <article class="step reveal" style="--d:.25s;">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div class="step-icon">📄</div>
+          <p class="step-label">Inside 03</p>
+          <h3>The report</h3>
+          <p>The thesis behind it all — derivations, results, and the
+             original write-up. <a href="../report/">Read the report →</a></p>
+        </article>
+        <article class="step reveal" style="--d:.35s;">
+          <span class="step-num" aria-hidden="true">04</span>
+          <div class="step-icon">🗂️</div>
+          <p class="step-label">Inside 04</p>
+          <h3>The data</h3>
+          <p>87 anonymous stocks × 261 weekly returns — the same
+             <code>stockdata.xlsx</code> the R code reads.
+             <a href="../src/data/stockdata.xlsx" download>Download it →</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- From thesis to product -->
+  <section class="section onefile-section" id="thesis" style="padding-top: 0;">
     <div class="container">
       <div class="note-card reveal">
         <div>
-          <h3>Python meets MATLAB</h3>
+          <h3>From thesis to product</h3>
           <p>
-            The system pairs Python's data analysis strengths with MATLAB's
-            financial modeling muscle — the classic quantitative finance
-            toolkit, applied to the Markowitz framework for allocation,
-            risk analysis and return maximization strategies.
+            The thesis derived the closed-form minimum-variance portfolio and
+            the minimum-variance line, then computed them once in R. Frontier
+            implements the exact same algebra in JavaScript — Gauss-Jordan
+            inverses and all — and validates itself against the thesis: the
+            full-universe MVP reproduces the published numbers to seven
+            significant figures.
           </p>
           <ul class="facts">
-            <li>Markowitz model-based portfolio optimization</li>
-            <li>Comprehensive risk analysis alongside return maximization</li>
-            <li>25% improvement in risk-adjusted returns</li>
+            <li>MVP over all 87 stocks: μ = <code>0.0009568</code>, σ = <code>0.009445</code> weekly — thesis-exact</li>
+            <li>Two constraints, faithfully honoured: weights sum to one, and the target return</li>
+            <li>Everything computes client-side — no server, no dependencies</li>
           </ul>
         </div>
-        <div class="tree" role="img" aria-label="Portfolio project contents: report.pdf is the full write-up, and about is this page."><b>projects/portfolio/</b>
-├── <b>report.pdf</b>   <i>the full write-up</i>
-└── <b>about/</b>       <i>this page</i></div>
+        <div class="tree" role="img" aria-label="Project layout: index.html is the explorer, data.js the distilled data, report.pdf the thesis, and src the original R code."><b>projects/portfolio/</b>
+├── <b>index.html</b>   <i>the explorer</i>
+├── <b>data.js</b>      <i>87 × 261, distilled</i>
+├── <b>report.pdf</b>   <i>the thesis</i>
+└── <b>src/</b>         <i>the original R code</i></div>
       </div>
 
       <aside class="notice reveal" style="--d:.12s;">
-        <strong>The numbers live in the report.</strong> The methodology,
-        the analysis and the results are all written up in a single PDF,
-        sitting right next to this page.
-        <a href="../report.pdf" download>Read it here →</a>
+        <strong>This is live software.</strong> The explorer runs right here
+        on this site — every number you'll see is computed in your browser
+        from the thesis data, the moment you ask for it.
+        <a href="../">Open it here →</a>
       </aside>
     </div>
   </section>
@@ -490,12 +552,13 @@
   <!-- CTA band -->
   <section class="band">
     <div class="container">
-      <h2 class="reveal">Part of a bigger portfolio</h2>
+      <h2 class="reveal">Drag the frontier yourself</h2>
       <p class="reveal" style="--d:.08s;">
-        Read the full report, or head back to see the rest of the collection.
+        The math is waiting. Open the explorer, pick your stocks, and pull the
+        frontier — or head back to the rest of the collection.
       </p>
       <div class="band-actions reveal" style="--d:.16s;">
-        <a class="band-btn" href="../report.pdf" download>Read the Report →</a>
+        <a class="band-btn" href="../">Open the explorer →</a>
         <a class="band-btn" href="../../../index.html#projects">← Back to Portfolio</a>
       </div>
     </div>
@@ -503,7 +566,8 @@
 
   <footer class="footer">
     <div class="container">
-      Portfolio Optimization System — a Python · MATLAB project by <a href="../../../index.html">Priyanshu Gupta</a>
+      Frontier — built on the Portfolio Optimization M.Sc. thesis
+      (IIT Guwahati, April 2022) by <a href="../../../index.html">Priyanshu Gupta</a>
     </div>
   </footer>
 

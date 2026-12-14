@@ -23,9 +23,9 @@
     "id": 1,
     "icon": "📈",
     "title": "Portfolio Optimization System",
-    "description": "Advanced Markowitz model-based tool for optimizing portfolio allocation, comprehensive risk analysis, and return maximization strategies.",
-    "tech": ["Python", "MATLAB", "Financial Modeling", "Data Analysis"],
-    "impact": "📊 25% improvement in risk-adjusted returns",
+    "description": "Markowitz mean-variance optimization from an M.Sc. thesis — an R implementation over 87 stocks and 261 weekly returns, with an interactive efficient-frontier explorer built from the same math.",
+    "tech": ["R", "Markowitz Theory", "JavaScript"],
+    "impact": "📈 87 stocks · 261 weeks · the efficient frontier, live",
     "actions": [
       {
         "label": "Open App →",

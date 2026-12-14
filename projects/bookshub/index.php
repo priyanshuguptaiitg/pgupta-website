@@ -283,8 +283,13 @@ if (DRIVER === 'blob'
             $jsonOut(false, '❌ Invalid file size.');
         }
 
-        $displayName = sanitizeFileName($name);
-        if ($displayName === '') $displayName = basename($pathname);
+        // Keep the user's original name for display (the storage pathname is a
+        // server-generated random hex, so there are no path-safety concerns).
+        // Strip control characters, trim, and cap at the column's 255 chars.
+        $displayName = trim(preg_replace('/[\x00-\x1F\x7F]/u', '', $name));
+        if ($displayName === '' || mb_strlen($displayName) > 255) {
+            $displayName = basename($pathname);
+        }
 
         $conn = storage_connect();
         if (!$conn) {

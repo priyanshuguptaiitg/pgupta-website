@@ -11,8 +11,8 @@ interactive explorer at `../` (`index.html`) and the report viewer at
 | --- | --- |
 | `code/portfolio.R` | The R software — Markowitz MVP + MVL over the stock data. Cleaned: portable data path, `riskmvl` bug fixed. `code/portfolio.R.orig` is the verbatim original script. |
 | `data/stockdata.xlsx` | The thesis dataset: weekly returns for 87 stocks over 261 weeks. Columns are `V1`–`V87` — no tickers are recorded. |
-| `report/` | The M.Sc. project report (MA699, IIT Guwahati, April 2022): compiled PDF (`MA699_Project.pdf`), LaTeX sources (`report.tex`, `chapter1–3.tex`, `bib.bib`), the IITG logo, and `figures/`. |
-| `output/` | The original R console transcript, as text and PDF. |
+| `report/` | The M.Sc. report's LaTeX sources (`report.tex`, `chapter1–3.tex`, `bib.bib`), the IITG logo, and `figures/` (all referenced by the sources). The compiled report lives at `../../report.pdf` — one copy, served by the site. |
+| `output/` | The original R console transcript. |
 
 ## Run the R software
 

@@ -10,14 +10,6 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
   from the office — CLI deploys still work; keep CLI pinned at v52 — v69 native fails on this
   network: `npm i -g vercel@52`). The push syncs GitHub so future git pushes auto-deploy.
 
-- [ ] **Delete smoke-test user** in the TiDB Cloud SQL editor:
-  ```sql
-  DELETE FROM bitpe_wallet.users WHERE username = 'livesmoke_final';
-  ```
-
-- [ ] **Delete canary repo** `priyanshuguptaiitg/pgupta-push-test` on github.com
-  (Settings → Delete repository — needs the web UI; CLI token lacks `delete_repo` scope).
-
 ## Known quirks (no action needed)
 
 - TiDB prints warnings for `CHECK` constraints (`tidb_enable_check_constraint is off`) —

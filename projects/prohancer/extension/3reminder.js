@@ -69,7 +69,9 @@ document.addEventListener("DOMContentLoaded", function (event) {
       alarm_date.setMinutes(minute);
       alarm_date.setMilliseconds(0);
 
-      chrome.alarms.create("remind", { when: alarm_date.getTime() });
+      // Unique alarm name per reminder (carries the note for the
+      // notification); re-using one name would overwrite previous alarms.
+      chrome.alarms.create("remind|" + note, { when: alarm_date.getTime() });
 
       document.getElementById("hour").value = "12";
       document.getElementById("minutes").value = "00";

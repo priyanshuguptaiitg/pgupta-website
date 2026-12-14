@@ -122,7 +122,7 @@ function show() {
       "</li>";
   }
   html += "</ul>";
-  chrome.browserAction.setBadgeText({ text: todos.length.toString() });
+  chrome.action.setBadgeText({ text: todos.length.toString() });
   document.getElementById("todos").innerHTML = html;
   var buttons = document.getElementsByClassName("removee");
   for (var i = 0; i < buttons.length; i++) {

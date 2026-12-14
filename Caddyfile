@@ -7,7 +7,7 @@
 
 	# Keep non-web files out of HTTP reach. The root .dockerignore already
 	# removes most of these from the image; this is belt and braces.
-	@blocked path /.git/* /.vercel/* /.claude/* /scripts/* /nohup.out *.sql *.md *.log *.htaccess /projects/bitpe/config.local.php /projects/bitpe/tests/* /projects/bitpe/jobs/* /Dockerfile /Caddyfile /vercel.json /.dockerignore
+	@blocked path /.git/* /.vercel/* /.claude/* /scripts/* /nohup.out *.sql *.md *.log *.htaccess /projects/bitpe/config.local.php /projects/bitpe/tests/* /projects/bitpe/jobs/* /blob-helper/* /Dockerfile /Caddyfile /vercel.json /.dockerignore
 	respond @blocked 404
 
 	php_server

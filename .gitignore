@@ -6,4 +6,6 @@ nohup.out
 projects/bitpe/.vercel/
 projects/bitpe/.claude/
 projects/bitpe/config.local.php
+blob-helper/node_modules/
+.env
 .vercel

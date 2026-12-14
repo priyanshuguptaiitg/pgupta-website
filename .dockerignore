@@ -8,9 +8,12 @@ nohup.out
 *.md
 *.sql
 scripts/
+.env
+.env.example
 .htaccess
 projects/bitpe/.htaccess
 projects/bitpe/config.local.php
 projects/bitpe/tests/
 projects/bitpe/.vercel/
 projects/bitpe/.claude/
+blob-helper/node_modules

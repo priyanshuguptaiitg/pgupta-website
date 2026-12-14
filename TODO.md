@@ -11,9 +11,9 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
 - [ ] **Audit all project pages live.** Check each `/projects/*` page is reachable and
   rendering correctly; decide whether the public source zips (`bts/source-code.zip`,
   `prohancer/Prohancer.zip`) should stay downloadable; keep `_template` out of public reach.
-- [ ] **Make bookshub work.** It is the only other PHP app (`index.php` + `uploads/`).
-  Inspect its DB/credentials/session needs, wire it up like BitPe (TiDB env vars, subpath
-  serving), and verify live.
+- [x] **Make bookshub work.** — done. Persistent-storage refactor shipped: two
+  storage drivers (local disk default, Vercel Blob via presigned direct uploads),
+  TiDB `bookshub_files` metadata table, and a Node `blob-helper/` for presign/delete.
 - [ ] **Showcase projects on the homepage.** Add/refresh project cards on the portfolio
   front page (BitPe, bookshub, bts, prohancer) linking to their live URLs.
 
@@ -27,6 +27,10 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
   (login 302 → dashboard, DB-backed sessions, CSRF flow, source-exposure checks all pass).
 - Email notifications don't work on Vercel (PHP `mail()` needs an MTA; container has none).
 - The first request after idle may take a second or two (container cold start).
+- bookshub uses PHP native file-based sessions, so its unlock state resets on every
+  container cold start/redeploy (just re-enter the secret key).
+- On Vercel, bookshub uploads live in Vercel Blob (store `store_BGGyjArLJ7RtX8D7`) and
+  survive redeploys; on any other host the local-disk driver is the default and just works.
 - Demo project: the default admin credentials (`admin` / `password`) are intentionally kept —
   this is not a real-world deployment.
 

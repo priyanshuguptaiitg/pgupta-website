@@ -1,11 +1,17 @@
 <?php
 session_start();
 
-// CONFIG
-define('SECRET_KEY', 'Virat Kohli');
+// CONFIG — every value can be overridden from the environment. The defaults
+// keep the original local-disk behaviour, so this file still runs unchanged on
+// any host that does not set the BOOKSHUB_* variables.
+define('SECRET_KEY', getenv('BOOKSHUB_KEY') ?: 'Virat Kohli');
+define('MAX_UPLOAD', (int)(getenv('BOOKSHUB_MAX_UPLOAD') ?: 104857600)); // 100MB default
+define('DRIVER', getenv('BOOKSHUB_DRIVER') === 'blob' ? 'blob' : 'local');
+define('BLOB_URL_PREFIX', getenv('BOOKSHUB_BLOB_URL_PREFIX') ?: ''); // e.g. https://store_xxx.public.blob.vercel-storage.com
+
 $uploadDir = __DIR__ . '/uploads/';
 $allowedTypes = ['jpg', 'png', 'pdf', 'txt', 'zip', 'xlsx', 'csv'];
-if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
+if (DRIVER === 'local' && !is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
 
 function sanitizeFileName($filename) {
     return preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($filename));
@@ -16,6 +22,291 @@ function csrfToken() {
 }
 function verifyCsrfToken($token) {
     return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
+function humanSize($bytes) {
+    $bytes = (float) $bytes;
+    if ($bytes >= 1048576) return round($bytes / 1048576, 1) . ' MB';
+    if ($bytes >= 1024)    return round($bytes / 1024, 1) . ' KB';
+    return (int) $bytes . ' B';
+}
+
+// -----------------------------------------------------------------------------
+// Storage seam
+// -----------------------------------------------------------------------------
+
+// Opens the metadata connection (blob driver only). Uses TLS when DB_SSL_CA is
+// set, matching the BitPe connection pattern against TiDB Cloud. Connection
+// failures are logged and surfaced as a friendly page message, never a fatal.
+function storage_connect() {
+    static $conn = null;
+    static $attempted = false;
+    if (DRIVER !== 'blob') return null;
+    if ($attempted) return $conn;
+    $attempted = true;
+
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    try {
+        $conn = mysqli_init();
+        $ca = getenv('DB_SSL_CA') ?: '';
+        if ($ca !== '') {
+            $conn->ssl_set(null, null, $ca, null, null);
+        }
+        $conn->real_connect(
+            getenv('DB_HOST') ?: 'localhost',
+            getenv('DB_USER') ?: 'root',
+            getenv('DB_PASS') ?: '',
+            getenv('DB_NAME') ?: 'bitpe_wallet',
+            (int)(getenv('DB_PORT') ?: 3306)
+        );
+        $conn->set_charset(getenv('DB_CHARSET') ?: 'utf8mb4');
+        $conn->query(
+            "CREATE TABLE IF NOT EXISTS bookshub_files (" .
+            "id BIGINT PRIMARY KEY AUTO_INCREMENT," .
+            "pathname VARCHAR(500) NOT NULL UNIQUE," .
+            "display_name VARCHAR(255) NOT NULL," .
+            "size_bytes BIGINT NOT NULL DEFAULT 0," .
+            "uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP" .
+            ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        );
+    } catch (mysqli_sql_exception $e) {
+        error_log('bookshub storage connect failed: ' . $e->getMessage());
+        $conn = null;
+    }
+    return $conn;
+}
+
+// Mints a presigned PUT URL through the Node helper (blob driver only).
+function blob_helper_presign(string $pathname) {
+    $out = [];
+    $code = 0;
+    exec('node /app/blob-helper/presign.mjs put ' . escapeshellarg($pathname), $out, $code);
+    if ($code !== 0) {
+        error_log('bookshub presign failed: ' . implode("\n", $out));
+        return null;
+    }
+    $data = json_decode(implode('', $out), true);
+    return is_array($data) && !empty($data['presignedUrl']) ? $data['presignedUrl'] : null;
+}
+
+// Deletes a blob through the Node helper (blob driver only).
+function blob_helper_delete(string $url) {
+    $out = [];
+    $code = 0;
+    exec('node /app/blob-helper/presign.mjs del ' . escapeshellarg($url), $out, $code);
+    if ($code !== 0) {
+        error_log('bookshub blob delete failed: ' . implode("\n", $out));
+        return false;
+    }
+    return true;
+}
+
+// Returns a flat list of entries:
+//   ['id' => ..., 'name' => ..., 'size' => int, 'url' => ...]
+function storage_list() {
+    $entries = [];
+
+    if (DRIVER === 'local') {
+        global $uploadDir;
+        if (!is_dir($uploadDir)) return [];
+        $names = array_diff(scandir($uploadDir), ['.', '..']);
+        foreach ($names as $name) {
+            $path = $uploadDir . $name;
+            if (!is_file($path)) continue;
+            $entries[] = [
+                'id'   => 'uploads/' . $name,
+                'name' => $name,
+                'size' => (int) filesize($path),
+                'url'  => 'uploads/' . rawurlencode($name),
+            ];
+        }
+        return $entries;
+    }
+
+    // blob driver: metadata rows from TiDB.
+    $conn = storage_connect();
+    if (!$conn) {
+        $GLOBALS['storage_error'] = '⚠️ Storage backend is unavailable right now. Please try again shortly.';
+        return [];
+    }
+    try {
+        $res = $conn->query(
+            'SELECT id, pathname, display_name, size_bytes, uploaded_at ' .
+            'FROM bookshub_files ORDER BY uploaded_at DESC, id DESC'
+        );
+        while ($row = $res->fetch_assoc()) {
+            $entries[] = [
+                'id'   => (string) $row['id'],
+                'name' => $row['display_name'],
+                'size' => (int) $row['size_bytes'],
+                'url'  => BLOB_URL_PREFIX . '/' . $row['pathname'],
+            ];
+        }
+    } catch (mysqli_sql_exception $e) {
+        error_log('bookshub list failed: ' . $e->getMessage());
+        $GLOBALS['storage_error'] = '⚠️ Could not load the file list right now. Please try again shortly.';
+    }
+    return $entries;
+}
+
+// Deletes one entry. Returns true on success and leaves a human message in
+// $GLOBALS['storage_message'].
+function storage_delete(string $id) {
+    if (DRIVER === 'local') {
+        global $uploadDir;
+        $file = basename($id);
+        $filePath = $uploadDir . $file;
+
+        if (!file_exists($filePath)) {
+            $GLOBALS['storage_message'] = "❌ File does not exist: $file";
+            return false;
+        } elseif (!is_writable($filePath)) {
+            $GLOBALS['storage_message'] = "❌ No permission to delete file: $file";
+            return false;
+        } elseif (unlink($filePath)) {
+            $GLOBALS['storage_message'] = "🗑️ File deleted: $file";
+            return true;
+        }
+        $GLOBALS['storage_message'] = "❌ Could not delete file due to unknown error.";
+        return false;
+    }
+
+    // blob driver: look up the row, delete the blob, then drop the row.
+    $conn = storage_connect();
+    if (!$conn) {
+        $GLOBALS['storage_message'] = '⚠️ Storage backend is unavailable right now. Please try again shortly.';
+        return false;
+    }
+    try {
+        $stmt = $conn->prepare('SELECT pathname FROM bookshub_files WHERE id = ? LIMIT 1');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$row) {
+            $GLOBALS['storage_message'] = '❌ File does not exist.';
+            return false;
+        }
+
+        if (!blob_helper_delete(BLOB_URL_PREFIX . '/' . $row['pathname'])) {
+            $GLOBALS['storage_message'] = '❌ Could not delete the file from storage.';
+            return false;
+        }
+
+        $del = $conn->prepare('DELETE FROM bookshub_files WHERE id = ?');
+        $del->bind_param('i', $id);
+        $del->execute();
+        $del->close();
+
+        $GLOBALS['storage_message'] = '🗑️ File deleted.';
+        return true;
+    } catch (mysqli_sql_exception $e) {
+        error_log('bookshub delete failed: ' . $e->getMessage());
+        $GLOBALS['storage_message'] = '❌ Could not delete file due to a storage error.';
+        return false;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// JSON action endpoints (blob driver only) — browser -> Vercel Blob direct
+// uploads. Handled before any HTML is emitted, then exit.
+// -----------------------------------------------------------------------------
+if (DRIVER === 'blob'
+    && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
+
+    header('Content-Type: application/json; charset=utf-8');
+    $input = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($input)) $input = [];
+    $action = (string)($input['action'] ?? '');
+
+    $jsonOut = function (bool $ok, string $message, array $extra = []) {
+        echo json_encode(array_merge(['ok' => $ok, 'message' => $message], $extra));
+        exit;
+    };
+
+    if (empty($_SESSION['unlocked'])) {
+        $jsonOut(false, '🔒 Locked. Unlock first.');
+    }
+    if (!verifyCsrfToken($input['csrf_token'] ?? '')) {
+        $jsonOut(false, '❌ Invalid CSRF token!');
+    }
+
+    if ($action === 'begin_upload') {
+        $name = (string)($input['name'] ?? '');
+        $size = (int)($input['size'] ?? 0);
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+        if (!in_array($ext, $allowedTypes)) {
+            $jsonOut(false, '❌ Invalid file type!');
+        }
+        if ($size <= 0) {
+            $jsonOut(false, '❌ File is empty!');
+        }
+        if ($size > MAX_UPLOAD) {
+            $jsonOut(false, '❌ File is too large. Maximum is ' . humanSize(MAX_UPLOAD) . '.');
+        }
+
+        $pathname = 'bookshub/' . bin2hex(random_bytes(8)) . '.' . $ext;
+        $_SESSION['pending_uploads'][$pathname] = time() + 600; // 10 min to finish
+
+        $presigned = blob_helper_presign($pathname);
+        if (!$presigned) {
+            $jsonOut(false, '❌ Could not prepare the upload. Please try again.');
+        }
+
+        $jsonOut(true, 'Ready to upload.', [
+            'presigned_url' => $presigned,
+            'pathname'      => $pathname,
+        ]);
+    }
+
+    if ($action === 'commit_upload') {
+        $pathname = (string)($input['pathname'] ?? '');
+        $name = (string)($input['name'] ?? '');
+        $size = (int)($input['size'] ?? 0);
+
+        $pending = $_SESSION['pending_uploads'] ?? [];
+        $validPending = $pathname !== ''
+            && preg_match('#^bookshub/[a-f0-9]{16}\.[a-z0-9]+$#', $pathname)
+            && isset($pending[$pathname])
+            && $pending[$pathname] >= time();
+
+        if (!$validPending) {
+            if (isset($pending[$pathname])) {
+                unset($pending[$pathname]);
+                $_SESSION['pending_uploads'] = $pending;
+            }
+            $jsonOut(false, '❌ Upload session expired. Please try again.');
+        }
+        if ($size <= 0 || $size > MAX_UPLOAD) {
+            $jsonOut(false, '❌ Invalid file size.');
+        }
+
+        $displayName = sanitizeFileName($name);
+        if ($displayName === '') $displayName = basename($pathname);
+
+        $conn = storage_connect();
+        if (!$conn) {
+            $jsonOut(false, '⚠️ Storage backend is unavailable right now.');
+        }
+        try {
+            $stmt = $conn->prepare(
+                'INSERT INTO bookshub_files (pathname, display_name, size_bytes) VALUES (?, ?, ?)'
+            );
+            $stmt->bind_param('ssi', $pathname, $displayName, $size);
+            $stmt->execute();
+            $stmt->close();
+        } catch (mysqli_sql_exception $e) {
+            error_log('bookshub commit failed: ' . $e->getMessage());
+            $jsonOut(false, '❌ Could not save file metadata.');
+        }
+
+        unset($_SESSION['pending_uploads'][$pathname]);
+        $jsonOut(true, '✅ File uploaded successfully as ' . $displayName . '!');
+    }
+
+    $jsonOut(false, '❌ Unknown action.');
 }
 
 // Handle secret key unlock
@@ -33,8 +324,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['secret_key'])) {
     }
 }
 
-// Handle file upload (requires unlock)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file']) && !empty($_SESSION['unlocked'])) {
+// Handle file upload (local driver only; blob uploads go direct to storage)
+if (DRIVER === 'local'
+    && $_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_FILES['file'])
+    && !empty($_SESSION['unlocked'])) {
     if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
         $_SESSION['message'] = "❌ Invalid CSRF token!";
         header("Location: " . $_SERVER['PHP_SELF']);
@@ -71,7 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file']) && !empty($_
     }
 }
 
-// Handle delete file (requires unlock)
+// Handle delete file (requires unlock) — routed through the storage seam
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_file']) && !empty($_SESSION['unlocked'])) {
     if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
         $_SESSION['message'] = "❌ Invalid CSRF token!";
@@ -79,19 +373,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_file']) && !em
         exit();
     }
 
-    // Use filename exactly as passed in hidden input (already sanitized on upload)
-    $fileToDelete = basename($_POST['delete_file']);
-    $filePath = $uploadDir . $fileToDelete;
-
-    if (!file_exists($filePath)) {
-        $_SESSION['message'] = "❌ File does not exist: $fileToDelete";
-    } elseif (!is_writable($filePath)) {
-        $_SESSION['message'] = "❌ No permission to delete file: $fileToDelete";
-    } elseif (unlink($filePath)) {
-        $_SESSION['message'] = "🗑️ File deleted: $fileToDelete";
-    } else {
-        $_SESSION['message'] = "❌ Could not delete file due to unknown error.";
-    }
+    $ok = storage_delete((string) $_POST['delete_file']);
+    $_SESSION['message'] = $GLOBALS['storage_message'] ?? ($ok ? "🗑️ File deleted." : "❌ Could not delete file.");
 
     header("Location: " . $_SERVER['PHP_SELF']);
     exit();
@@ -100,7 +383,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_file']) && !em
 $message = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 
-$files = array_diff(scandir($uploadDir), ['.', '..']);
+$files = storage_list();
+
+// Surface a friendly storage/DB failure (blob driver) instead of an empty list.
+if ($message === '' && !empty($GLOBALS['storage_error'])) {
+    $message = $GLOBALS['storage_error'];
+}
 
 ?>
 <!DOCTYPE html>
@@ -408,26 +696,27 @@ $files = array_diff(scandir($uploadDir), ['.', '..']);
     <thead>
         <tr>
             <th scope="col">File Name</th>
+            <th scope="col">Size</th>
             <th scope="col" style="text-align:right; width:70px;">Actions</th>
         </tr>
     </thead>
     <tbody>
     <?php if (empty($files)): ?>
-        <tr><td colspan="2" style="text-align:center; font-style: italic; color: #666;">No files uploaded yet.</td></tr>
+        <tr><td colspan="3" style="text-align:center; font-style: italic; color: #666;">No files uploaded yet.</td></tr>
     <?php else: ?>
         <?php foreach ($files as $file): ?>
-            <?php $fileUrl = 'uploads/' . rawurlencode($file); ?>
             <tr>
-                <td><?=htmlspecialchars($file)?></td>
+                <td><?=htmlspecialchars($file['name'])?></td>
+                <td><?=htmlspecialchars(humanSize($file['size']))?></td>
                 <td class="action-menu">
-                    <input type="checkbox" id="menu-<?=md5($file)?>" class="menu-checkbox" />
-                    <label for="menu-<?=md5($file)?>" class="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Actions for <?=htmlspecialchars($file)?>">⋮</label>
-                    <div class="dropdown-menu" role="menu" aria-label="Actions for <?=htmlspecialchars($file)?>">
-                        <a href="<?= $fileUrl ?>" download role="menuitem" tabindex="-1" class="icon-download">Download</a>
+                    <input type="checkbox" id="menu-<?=md5($file['id'])?>" class="menu-checkbox" />
+                    <label for="menu-<?=md5($file['id'])?>" class="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Actions for <?=htmlspecialchars($file['name'])?>">⋮</label>
+                    <div class="dropdown-menu" role="menu" aria-label="Actions for <?=htmlspecialchars($file['name'])?>">
+                        <a href="<?=htmlspecialchars($file['url'])?>" download role="menuitem" tabindex="-1" class="icon-download">Download</a>
                         <?php if (!empty($_SESSION['unlocked'])): ?>
-                            <form action="" method="post" onsubmit="return confirm('Delete <?=addslashes(htmlspecialchars($file))?>?');" role="menuitem" tabindex="-1" style="margin:0;">
+                            <form action="" method="post" onsubmit="return confirm('Delete <?=addslashes(htmlspecialchars($file['name']))?>?');" role="menuitem" tabindex="-1" style="margin:0;">
                                 <input type="hidden" name="csrf_token" value="<?=csrfToken()?>" />
-                                <input type="hidden" name="delete_file" value="<?=htmlspecialchars($file)?>" />
+                                <input type="hidden" name="delete_file" value="<?=htmlspecialchars($file['id'])?>" />
                                 <button type="submit" class="icon-delete">Delete</button>
                             </form>
                         <?php endif; ?>
@@ -438,6 +727,89 @@ $files = array_diff(scandir($uploadDir), ['.', '..']);
     <?php endif; ?>
     </tbody>
 </table>
+
+<?php if (DRIVER === 'blob'): ?>
+<script>
+(function () {
+    var form = document.querySelector('form.upload-form');
+    if (!form) return;
+
+    var messageEl = document.querySelector('p.message');
+    var csrfEl = form.querySelector('input[name="csrf_token"]');
+    var fileEl = form.querySelector('input[type="file"]');
+    var btn = form.querySelector('button');
+    var allowed = <?=json_encode($allowedTypes)?>;
+    var maxUpload = <?=(int) MAX_UPLOAD?>;
+
+    function showMessage(text) {
+        if (messageEl) messageEl.textContent = text;
+    }
+
+    function postJson(payload) {
+        return fetch('', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); });
+    }
+
+    form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!fileEl || !fileEl.files || !fileEl.files.length) {
+            showMessage('❌ Please choose a file first.');
+            return;
+        }
+
+        var file = fileEl.files[0];
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (allowed.indexOf(ext) === -1) {
+            showMessage('❌ Invalid file type!');
+            return;
+        }
+        if (file.size <= 0) {
+            showMessage('❌ File is empty!');
+            return;
+        }
+        if (file.size > maxUpload) {
+            showMessage('❌ File is too large (' + (file.size / 1048576).toFixed(1) +
+                ' MB). Maximum is ' + (maxUpload / 1048576).toFixed(0) + ' MB.');
+            return;
+        }
+
+        var csrf = csrfEl ? csrfEl.value : '';
+        if (btn) btn.disabled = true;
+        showMessage('⏫ Uploading…');
+
+        postJson({ action: 'begin_upload', csrf_token: csrf, name: file.name, size: file.size })
+            .then(function (data) {
+                if (!data.ok) throw new Error(data.message || 'Could not start the upload.');
+                return fetch(data.presigned_url, { method: 'PUT', body: file })
+                    .then(function (res) {
+                        if (!res.ok) {
+                            throw new Error('Upload to storage failed (' + res.status + ').');
+                        }
+                        return postJson({
+                            action: 'commit_upload',
+                            csrf_token: csrf,
+                            pathname: data.pathname,
+                            name: file.name,
+                            size: file.size
+                        });
+                    });
+            })
+            .then(function (data) {
+                if (!data.ok) throw new Error(data.message || 'Could not save the file.');
+                showMessage(data.message || '✅ File uploaded successfully!');
+                location.reload();
+            })
+            .catch(function (err) {
+                if (btn) btn.disabled = false;
+                showMessage('❌ ' + (err && err.message ? err.message : 'Upload failed.'));
+            });
+    });
+})();
+</script>
+<?php endif; ?>
 
 </body>
 </html>

@@ -1,8 +1,10 @@
 # Portfolio Website
 
-Static portfolio site for Priyanshu Gupta. Vanilla HTML, CSS and JavaScript — no
-build step, no package manager, no framework. Any static host (GitHub Pages,
-Netlify, Vercel) can serve the repository root as-is.
+Portfolio site for Priyanshu Gupta. Vanilla HTML, CSS and JavaScript — no
+build step, no package manager, no framework. The static portfolio can be
+served as-is by any static host (GitHub Pages, Netlify, Vercel); the live
+deployment additionally runs the PHP sub-projects in a FrankenPHP container
+(see [Deployment](#deployment-live-site)).
 
 ## Overview
 
@@ -22,6 +24,9 @@ Netlify, Vercel) can serve the repository root as-is.
 .
 ├── index.html                  # home page (single page, anchors per section)
 ├── README.md                   # this file
+├── Dockerfile                  # FrankenPHP 1-php8.4-alpine container (live deployment)
+├── Caddyfile                   # Caddy config for the container
+├── vercel.json                 # framework "container", region iad1
 ├── robots.txt                  # crawl rules; Sitemap: line points at sitemap.xml
 ├── sitemap.xml                 # absolute <loc> URLs; domain set by set-domain.py
 ├── .htaccess                   # Apache config (ignored by GitHub Pages/Netlify)
@@ -43,8 +48,8 @@ Netlify, Vercel) can serve the repository root as-is.
 │   ├── bts/                    # showcase page + source-code.zip
 │   ├── portfolio/              # showcase page + report.pdf
 │   ├── prohancer/              # showcase page + Prohancer.zip + extension/
-│   ├── bitpe/                  # PHP source showcase (see note below)
-│   └── bookshub/               # PHP source showcase (see note below)
+│   ├── bitpe/                  # live PHP app, executed by the container (see below)
+│   └── bookshub/               # live PHP file-sharing app (see below)
 └── resume/
     ├── index.html
     └── resume.pdf
@@ -172,17 +177,74 @@ Then open `http://localhost:8000/`.
 
 ## PHP sub-projects
 
-`projects/bitpe/` and `projects/bookshub/` contain PHP applications. On static
-hosting these are source showcases only: the PHP entry points
-(`index.php`, `api.php`, `core.php`) are not executed, and the static
-`index.html` page in each folder is what visitors see. To demonstrate a working
-build, link a hosted demo or a downloadable archive from the project page.
+`projects/bitpe/` is a **live** PHP application. The FrankenPHP container that
+serves the site executes it in place under `/projects/bitpe` — login,
+dashboard, DB-backed sessions and the CSRF flow all work in production
+(demo login: `admin` / `password`, kept intentionally — this is not a
+real-world deployment).
 
-## Deployment
+`projects/bookshub/` is also **live** — a small secret-key-protected file
+sharing app (upload / download / delete) served under `/projects/bookshub`.
+It keeps the original single-file `index.php` design and supports two storage
+drivers selected at runtime:
 
-The root directory is the publish directory. No build command and no output
-directory are required.
+- **local** (default) — multipart uploads land in `projects/bookshub/uploads/`
+  on local disk and are listed with `scandir()`; no database. This is what runs
+  on any non-Vercel host and in local development.
+- **blob** — set `BOOKSHUB_DRIVER=blob` and uploads go **browser → Vercel Blob**
+  directly via a presigned `PUT` URL (bypassing the 4.5 MB serverless body cap
+  and PHP entirely). Metadata rows live in the TiDB `bookshub_files` table
+  (same `DB_*` env vars as BitPe) and deletes go through a tiny Node helper in
+  `blob-helper/`.
 
-- GitHub Pages: publish from the repository root branch.
-- Netlify / Vercel: set the publish directory to the repository root and leave
-  the build command empty.
+bookshub env vars: `BOOKSHUB_KEY` (unlock key; default `Virat Kohli`),
+`BOOKSHUB_MAX_UPLOAD` (bytes; default 100 MB), `BOOKSHUB_BLOB_URL_PREFIX`
+(public Blob store URL) and `BLOB_READ_WRITE_TOKEN` (injected by Vercel for the
+Node helper). Thanks to the storage seam the same code runs unchanged on any
+host — the local-disk driver just works out of the box.
+
+## Deployment (live site)
+
+The site is served by a single Vercel **container** project:
+
+- **Vercel project:** `pgupta` (team `priyanshuguptaiitgs-projects`) —
+  https://vercel.com/priyanshuguptaiitgs-projects/pgupta
+- **Live URL:** https://pgupta-website.vercel.app
+- **What runs:** the root `Dockerfile` (FrankenPHP `1-php8.4-alpine` with the
+  `mysqli` and `pdo_mysql` extensions, plus Node for bookshub's Blob helper), a
+  `Caddyfile`, and `vercel.json` (framework `"container"`, region `iad1`).
+- **Routing:** `/` serves the static portfolio; `/projects/bitpe/*` and
+  `/projects/bookshub/*` are executed as PHP by FrankenPHP in place.
+- **Deploys:** every push to `main` auto-deploys.
+
+### Database (TiDB Cloud)
+
+BitPe's data lives in TiDB Cloud (Starter tier):
+
+- **Cluster:** `gateway01.us-east-1.prod.aws.tidbcloud.com:4000`, database
+  `bitpe_wallet`, user `UX8jUVy52E7A656.root`
+- **Web console / SQL editor:**
+  https://tidbcloud.com/tidbs/10844234692564375540/sqleditor?orgId=1372813089209407297
+- Connections use TLS; the CA bundle inside the container is
+  `/etc/ssl/certs/ca-certificates.crt`.
+
+Connection settings are environment variables on the Vercel project (set for
+production **and** preview): `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
+`DB_PASS` (kept in Vercel env settings, not in this repo), `DB_SSL_CA`,
+`APP_URL` (`https://pgupta-website.vercel.app/projects/bitpe`), and
+`APP_ENV=production`.
+
+### Local development
+
+- **Portfolio:** static — see [Local preview](#local-preview).
+- **BitPe:** run `php -S localhost:8090` from `projects/bitpe/` against a
+  local MySQL; local credentials live in the git-ignored
+  `projects/bitpe/config.local.php`.
+
+### Static hosting alternative
+
+The portfolio itself is plain static files — the repository root can still be
+published by any static host (GitHub Pages: publish from the root branch;
+Netlify/Vercel: publish directory = repository root, empty build command).
+On static hosting the PHP sub-projects degrade to source showcases (see
+above).

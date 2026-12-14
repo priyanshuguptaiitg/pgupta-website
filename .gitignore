@@ -1,7 +1,9 @@
 .DS_Store
 .claude/
+.vercel/
 nohup.out
 *.log
 projects/bitpe/.vercel/
 projects/bitpe/.claude/
 projects/bitpe/config.local.php
+.vercel

@@ -1,6 +1,0 @@
-.claude
-tests
-*.sql
-*.md
-.DS_Store
-php/*.log

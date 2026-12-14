@@ -26,7 +26,7 @@ Netlify, Vercel) can serve the repository root as-is.
 ├── sitemap.xml                 # absolute <loc> URLs; domain set by set-domain.py
 ├── .htaccess                   # Apache config (ignored by GitHub Pages/Netlify)
 ├── scripts/
-│   └── set-domain.py           # rewrites the domain in the three files above
+│   └── set-domain.py           # rewrites the domain in robots.txt and sitemap.xml
 ├── assets/
 │   ├── css/
 │   │   └── styles.css          # design tokens in :root + all site styles
@@ -108,14 +108,21 @@ template.
 
 ## Changing the domain
 
-The absolute domain appears in exactly three files:
+`index.html` never hardcodes the domain. The `og:url`, `og:image`,
+`twitter:url` and `twitter:image` meta tags and the Website contact link are
+resolved from the serving origin (`location.origin`) at runtime by
+`initSiteDomain()` in `assets/js/script.js`, so they automatically match
+wherever the site is served from — custom domain, `*.vercel.app` preview or
+`localhost`. The static `content` values in `index.html` are relative-path
+fallbacks for crawlers that do not run JavaScript.
+
+Only two files carry a baked-in absolute domain, because crawlers fetch them
+without executing JavaScript:
 
 - `robots.txt` — the `Sitemap:` line
 - `sitemap.xml` — every `<loc>` URL
-- `index.html` — the `og:url`, `og:image`, `twitter:url` and `twitter:image`
-  meta tags, plus the contact link `href` and its visible text
 
-Update all three at once:
+Update both at once:
 
 ```bash
 python3 scripts/set-domain.py https://example.com
@@ -123,10 +130,10 @@ python3 scripts/set-domain.py https://example.com
 
 The argument accepts `example.com`, `https://example.com` or
 `https://example.com/`. The script reads the current domain from `robots.txt`,
-reports the number of replacements per file, refuses to run if any of the three
-files is missing, and validates that `sitemap.xml` is still well-formed with
-every `<loc>` under the new origin. Running it a second time with the same
-domain changes nothing.
+reports the number of replacements per file, refuses to run if either file is
+missing, and validates that `sitemap.xml` is still well-formed with every
+`<loc>` under the new origin. Running it a second time with the same domain
+changes nothing.
 
 To print the currently configured domain:
 

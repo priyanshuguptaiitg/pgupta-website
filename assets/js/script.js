@@ -3,6 +3,7 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize all portfolio functionality
+    initSiteDomain();
     initScrollAnimations();
     initInteractiveFeatures();
     initAccessibility();
@@ -14,6 +15,29 @@ document.addEventListener('DOMContentLoaded', function() {
     // Console log for development
     console.log('🚀 Portfolio loaded successfully - Executive-ready design active');
 });
+
+/**
+ * Derive the site's own URLs from the current origin so no domain is ever
+ * hardcoded: og/twitter meta tags and the Website contact card always
+ * advertise wherever the site is actually served from (custom domain,
+ * *.vercel.app preview, localhost). Static relative fallbacks in the HTML
+ * cover crawlers that do not execute JavaScript.
+ */
+function initSiteDomain() {
+    const origin = window.location.origin;
+
+    document.querySelectorAll('meta[property="og:url"], meta[property="twitter:url"]')
+        .forEach(meta => meta.setAttribute('content', origin + '/'));
+
+    document.querySelectorAll('meta[property="og:image"], meta[property="twitter:image"]')
+        .forEach(meta => meta.setAttribute('content', origin + '/assets/images/profile.jpg'));
+
+    const siteLink = document.querySelector('[data-site-link]');
+    if (siteLink) siteLink.setAttribute('href', origin);
+
+    const siteHost = document.querySelector('[data-site-host]');
+    if (siteHost) siteHost.textContent = window.location.hostname;
+}
 
 /**
  * Initialize scroll-based animations using Intersection Observer for performance

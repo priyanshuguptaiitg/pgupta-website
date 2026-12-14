@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Set the canonical site domain in robots.txt, sitemap.xml and index.html.
+"""Set the canonical site domain in robots.txt and sitemap.xml.
 
-The domain lives in robots.txt ("Sitemap:" line), sitemap.xml (every <loc>) and
-index.html (og:url, og:image, twitter:url, twitter:image, and the contact link
-href plus its visible text). The current domain is read from robots.txt.
+The domain lives in robots.txt ("Sitemap:" line) and sitemap.xml (every
+<loc>). Those files are fetched by crawlers that do not run JavaScript,
+so they need absolute URLs baked in. The current domain is read from
+robots.txt. index.html is NOT handled here: it carries no hardcoded
+domain — og/twitter meta tags and the Website contact link resolve from
+the serving origin at runtime via initSiteDomain() in assets/js/script.js.
 
 Usage:
     python3 scripts/set-domain.py <new-domain>
@@ -21,7 +24,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGETS = ("robots.txt", "sitemap.xml", "index.html")
+TARGETS = ("robots.txt", "sitemap.xml")
 SITEMAP_LINE = re.compile(r"^\s*Sitemap:\s*(https?://[^\s]+)\s*$", re.MULTILINE)
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 SENTINEL = "\x00ORIGIN\x00"

@@ -1,0 +1,14 @@
+# pgupta-website — one container, two kinds of content:
+#   /                  static portfolio (index.html, assets/, resume/, ...)
+#   /projects/bitpe/*  BitPe PHP app executed in place (multi-page, mysqli)
+:{$PORT:80} {
+	root * /app
+	encode zstd gzip
+
+	# Keep non-web files out of HTTP reach. The root .dockerignore already
+	# removes most of these from the image; this is belt and braces.
+	@blocked path /.git/* /.vercel/* /.claude/* /scripts/* /nohup.out *.sql *.md *.log *.htaccess /projects/bitpe/config.local.php /projects/bitpe/tests/* /projects/bitpe/jobs/* /Dockerfile /Caddyfile /vercel.json /.dockerignore
+	respond @blocked 404
+
+	php_server
+}

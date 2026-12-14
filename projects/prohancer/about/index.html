@@ -496,12 +496,15 @@
             <li>Click the extension icon to start using Prohancer!</li>
           </ol>
         </div>
-        <div class="tree" role="img" aria-label="Prohancer contents: a manifest, background and content scripts, the tool modules for home, stopwatch, reminder, tasks and blocker, plus sounds."><b>prohancer/</b>
-├── <b>manifest.json</b>    <i>extension manifest</i>
-├── <b>background.js</b>   <i>runs across tabs</i>
-├── <b>content.js</b>       <i>page-level scripts</i>
-├── <b>1home … 5blocker</b> <i>the tool modules</i>
-└── <b>*.mp3</b>           <i>alarms &amp; chimes</i></div>
+        <div class="tree" role="img" aria-label="Prohancer contents: a manifest, the single-page popup holding all five tools as views, a service worker, an offscreen sound player, one stylesheet, one script, plus sound and icon assets."><b>prohancer/</b>
+├── <b>manifest.json</b>      <i>extension manifest (MV3)</i>
+├── <b>index.html</b>         <i>the popup — all five tools as views</i>
+├── <b>background.js</b>      <i>service worker: blocker &amp; alarms</i>
+├── <b>offscreen.html/js</b>  <i>alarm sound player</i>
+├── <b>css/popup.css</b>      <i>the whole UI in one stylesheet</i>
+├── <b>js/popup.js</b>        <i>all tool logic + view router</i>
+├── <b>assets/</b>            <i>alarms &amp; chimes</i>
+└── <b>icons/</b>             <i>toolbar icons</i></div>
       </div>
 
       <aside class="notice reveal" style="--d:.12s;">

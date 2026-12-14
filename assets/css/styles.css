@@ -1116,6 +1116,7 @@ body {
     backdrop-filter: blur(15px) saturate(150%);
     transform-style: preserve-3d;
     z-index: 2;
+    cursor: pointer;
 }
 
 .project-card.active {
@@ -1232,10 +1233,18 @@ body {
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.project-card:hover .project-link {
+.project-card:hover .project-link:not(.project-link--secondary) {
     transform: translateY(-3px) scale(1.05);
     background: linear-gradient(135deg, var(--primary-navy-light) 0%, var(--secondary-emerald) 100%);
     box-shadow: 0 8px 20px -4px rgba(30, 58, 138, 0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.project-card:hover .project-link--secondary {
+    transform: translateY(-3px);
+    border-color: var(--secondary-emerald);
+    color: var(--secondary-emerald);
+    background: rgba(5, 150, 105, 0.06);
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -1283,21 +1292,60 @@ body {
 
 .project-links {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-md);
 }
 
 .project-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-xs);
     padding: var(--space-sm) var(--space-lg);
     background: var(--primary-navy);
     color: var(--white);
     text-decoration: none;
+    border: 2px solid transparent;
     border-radius: var(--radius-md);
     font-size: var(--text-sm);
     font-weight: 600;
+    white-space: nowrap;
     transition: all var(--transition-normal);
+}
+
+/* Primary action fills the card foot row */
+.project-link--primary {
+    flex: 1 1 auto;
+}
+
+/* Live-app primary: active treatment within the same family */
+.project-link--live {
+    background: linear-gradient(135deg, var(--primary-navy-dark) 0%, var(--secondary-emerald) 100%);
+}
+
+.project-link--live::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--secondary-emerald-light);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+    animation: livePulse 2s ease-out infinite;
+    flex-shrink: 0;
+}
+
+/* Secondary action: quiet outline companion */
+.project-link--secondary {
+    flex: 0 1 auto;
+    background: transparent;
+    color: var(--primary-navy);
+    border-color: rgba(30, 58, 138, 0.3);
+}
+
+@keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
 .project-link:hover {
@@ -1305,6 +1353,14 @@ body {
     transform: translateY(-3px) scale(1.05);
     box-shadow: 0 8px 20px -4px rgba(30, 58, 138, 0.4);
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.project-link--secondary:hover {
+    background: rgba(5, 150, 105, 0.08);
+    border-color: var(--secondary-emerald);
+    color: var(--secondary-emerald);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px -4px rgba(5, 150, 105, 0.3);
 }
 
 .project-link:active {
@@ -2371,6 +2427,15 @@ body {
 
     .project-card {
         padding: var(--space-lg);
+    }
+
+    .project-links {
+        gap: var(--space-sm);
+    }
+
+    .project-link {
+        flex: 1 1 100%;
+        min-height: 44px;
     }
 
     .testimonial-card {

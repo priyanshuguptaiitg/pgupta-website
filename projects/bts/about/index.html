@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BTS — Bug Tracking System | Priyanshu Gupta</title>
+  <meta name="description" content="BTS is an enterprise-grade bug tracking system built with Angular, Spring Boot and MySQL — enhancing QA-developer collaboration with advanced workflow management and real-time tracking.">
+
+  <!-- Fonts (same as main site) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Design tokens — mirrors the main site's stylesheet */
+    :root {
+      --navy: #1e3a8a;
+      --navy-light: #3b82f6;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --orange: #ea580c;
+      --orange-light: #f97316;
+      --white: #ffffff;
+      --g50: #f8fafc;
+      --g100: #f1f5f9;
+      --g200: #e2e8f0;
+      --g300: #cbd5e1;
+      --g400: #94a3b8;
+      --g500: #64748b;
+      --g600: #475569;
+      --g700: #334155;
+      --g800: #1e293b;
+      --g900: #0f172a;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+      --grad: linear-gradient(135deg, var(--navy) 0%, var(--emerald) 100%);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font);
+      color: var(--g800);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- Top bar ---- */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--g200);
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+    }
+    .topbar-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--emerald); font-weight: 600; font-size: .9rem;
+      text-decoration: none; padding: 8px 16px;
+      border: 2px solid var(--emerald); border-radius: .5rem;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .back-link:hover {
+      background: var(--emerald); color: var(--white);
+      transform: translateY(-2px); box-shadow: var(--shadow-lg);
+    }
+    .brand-link {
+      color: var(--navy); font-weight: 700; font-size: .92rem;
+      text-decoration: none; letter-spacing: -.01em;
+      transition: color 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .brand-link:hover { color: var(--emerald); }
+    .brand-link span { color: var(--g400); font-weight: 400; }
+
+    /* ---- Hero ---- */
+    .hero {
+      background-color: var(--g50);
+      background-image: radial-gradient(circle, rgb(148 163 184 / .35) 1px, transparent 1px);
+      background-size: 26px 26px;
+      padding: 88px 0 76px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .14em;
+      color: var(--emerald);
+      background: var(--white); border: 1px solid var(--g200);
+      padding: 7px 15px; border-radius: 999px;
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+      margin-bottom: 28px;
+    }
+    .eyebrow::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald-light);
+    }
+
+    .app-tile {
+      width: 96px; height: 96px; margin: 0 auto 30px;
+      border-radius: 26px; padding: 3px;
+      background: var(--grad);
+      box-shadow: var(--shadow-xl);
+      animation: bob 6s ease-in-out infinite;
+    }
+    .app-tile-inner {
+      width: 100%; height: 100%; border-radius: 23px;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; line-height: 1;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 6.5vw, 4.2rem);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .tagline {
+      font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+      font-weight: 600; color: var(--g700); margin-bottom: 22px;
+    }
+    .lede {
+      max-width: 660px; margin: 0 auto 30px;
+      color: var(--g600); font-size: 1.03rem; line-height: 1.75;
+    }
+    .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      font-family: var(--mono); font-size: .78rem; font-weight: 600;
+      color: var(--navy); background: var(--white);
+      border: 1px solid var(--g200); border-radius: 999px;
+      padding: 7px 15px;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .chip:hover {
+      border-color: var(--emerald); color: var(--emerald);
+      transform: translateY(-2px); box-shadow: var(--shadow-lg);
+    }
+    .subline {
+      margin-top: 18px;
+      font-family: var(--mono); font-size: .76rem; color: var(--g500);
+      letter-spacing: .02em;
+    }
+
+    /* Decorative issue-status chips */
+    .files-row {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 12px; margin-top: 44px;
+    }
+    .file-chip {
+      font-family: var(--mono); font-size: .76rem; font-weight: 500;
+      color: var(--g700); background: var(--white);
+      border: 1px solid var(--g200); border-radius: 10px;
+      padding: 9px 15px; box-shadow: var(--shadow-lg);
+      animation: bob 5.5s ease-in-out infinite;
+    }
+    .file-chip:nth-child(2) { animation-delay: .9s; }
+    .file-chip:nth-child(3) { animation-delay: 1.7s; }
+    .file-chip em { font-style: normal; margin-left: 7px; color: var(--emerald); }
+
+    /* ---- Sections ---- */
+    .section { padding: 92px 0; }
+    .section-title {
+      font-size: clamp(1.75rem, 3.6vw, 2.25rem); font-weight: 700;
+      color: var(--navy); text-align: center; margin-bottom: 14px;
+      letter-spacing: -.02em;
+    }
+    .section-sub {
+      font-size: 1.08rem; font-weight: 500; color: var(--g600);
+      text-align: center; max-width: 560px;
+      margin: 0 auto 52px; line-height: 1.7;
+    }
+
+    /* ---- Steps ---- */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 22px;
+    }
+    .step {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--g50) 0%, var(--white) 100%);
+      border: 2px solid var(--g100); border-radius: 16px;
+      padding: 30px 28px;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .step::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--grad);
+    }
+    .step:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--emerald);
+    }
+    .step-num {
+      position: absolute; top: 6px; right: 16px;
+      font-family: var(--mono); font-weight: 700;
+      font-size: 4.6rem; line-height: 1;
+      color: var(--g100); user-select: none;
+      transition: color 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .step:hover .step-num { color: var(--g200); }
+    .step-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, rgb(30 58 138 / .09) 0%, rgb(5 150 105 / .09) 100%);
+      border: 1px solid var(--g100);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem; margin-bottom: 18px;
+      transition: transform 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .step:hover .step-icon { transform: scale(1.12) rotate(-5deg); }
+    .step-label {
+      font-family: var(--mono); font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .16em;
+      color: var(--emerald); margin-bottom: 6px;
+    }
+    .step h3 {
+      font-size: 1.15rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 10px; letter-spacing: -.01em;
+    }
+    .step p { font-size: .93rem; color: var(--g600); line-height: 1.7; max-width: 300px; }
+
+    /* ---- Stack card ---- */
+    .onefile-section { background: var(--g50); }
+    .note-card {
+      background: var(--white); border: 2px solid var(--g100);
+      border-radius: 16px; box-shadow: var(--shadow-lg);
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px;
+      padding: 40px; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .note-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
+    }
+    .note-card h3 {
+      font-size: 1.35rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 14px; letter-spacing: -.01em;
+    }
+    .note-card p { color: var(--g600); font-size: .98rem; line-height: 1.75; }
+    .facts { list-style: none; margin-top: 18px; }
+    .facts li {
+      position: relative; padding-left: 26px;
+      color: var(--g700); font-size: .95rem; margin-bottom: 10px;
+    }
+    .facts li::before {
+      content: '●'; position: absolute; left: 2px; top: 0;
+      color: var(--emerald); font-size: .8rem;
+    }
+    .tree {
+      background: var(--g900); border-radius: 12px;
+      padding: 22px 24px; overflow-x: auto;
+      font-family: var(--mono); font-size: .78rem; line-height: 1.85;
+      color: var(--g400); white-space: pre;
+      box-shadow: inset 0 2px 8px rgb(0 0 0 / .35);
+    }
+    .tree b { color: var(--g200); font-weight: 500; }
+    .tree i { color: var(--emerald-light); font-style: normal; }
+
+    /* ---- Showcase note strip ---- */
+    .notice {
+      max-width: 780px; margin: 46px auto 0;
+      background: linear-gradient(135deg, var(--g50) 0%, var(--white) 100%);
+      border: 2px solid var(--g100); border-left: 4px solid var(--emerald);
+      border-radius: 12px; padding: 18px 24px;
+      font-size: .93rem; color: var(--g600); line-height: 1.7;
+    }
+    .notice strong { color: var(--g800); }
+    .notice a { color: var(--navy); font-weight: 600; }
+
+    /* ---- CTA band ---- */
+    .band {
+      text-align: center; padding: 96px 0; color: var(--white);
+      background: linear-gradient(135deg, var(--navy) 0%, var(--emerald) 100%);
+    }
+    .band h2 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800;
+      letter-spacing: -.02em; margin-bottom: 16px;
+    }
+    .band p {
+      max-width: 560px; margin: 0 auto 34px;
+      color: rgb(255 255 255 / .82); font-size: 1.02rem; line-height: 1.75;
+    }
+    .band-actions {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
+    }
+    .band-btn {
+      display: inline-block; background: var(--white); color: var(--navy);
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 14px 30px; border-radius: 12px;
+      transition: all 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .band-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 30px -8px rgb(0 0 0 / .4);
+    }
+    .hero-btn {
+      display: inline-block; background: var(--grad); color: var(--white);
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 14px 30px; border-radius: 12px;
+      transition: all 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .hero-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      border-top: 1px solid var(--g100); padding: 38px 0;
+      text-align: center; font-size: .86rem; color: var(--g500);
+    }
+    .footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    .footer a:hover { color: var(--emerald); }
+
+    /* ---- Entrance animation ---- */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(26px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rise { animation: rise .8s cubic-bezier(.25, .46, .45, .94) both; }
+    .d1 { animation-delay: .05s; } .d2 { animation-delay: .16s; }
+    .d3 { animation-delay: .27s; } .d4 { animation-delay: .38s; }
+    .d5 { animation-delay: .49s; } .d6 { animation-delay: .6s; }
+
+    html.js .reveal {
+      opacity: 0; transform: translateY(26px);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.25, .46, .45, .94);
+      transition-delay: var(--d, 0s);
+    }
+    html.js .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      html.js .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 860px) {
+      .note-card { grid-template-columns: 1fr; gap: 26px; padding: 32px 26px; }
+    }
+    @media (max-width: 768px) {
+      .hero { padding: 64px 0 60px; }
+      .app-tile { width: 80px; height: 80px; border-radius: 21px; }
+      .app-tile-inner { border-radius: 18px; font-size: 36px; }
+      .section { padding: 68px 0; }
+      .band { padding: 80px 0; }
+      .section-sub { margin-bottom: 40px; }
+      .files-row { margin-top: 34px; gap: 9px; }
+    }
+    @media (max-width: 480px) {
+      .step { padding: 26px 22px; }
+      .step-num { font-size: 3.6rem; }
+      .note-card { padding: 26px 20px; }
+      .back-link { font-size: .84rem; padding: 7px 13px; }
+    }
+  </style>
+</head>
+<body>
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../../index.html#projects">← Back to Portfolio</a>
+      <a class="brand-link" href="../../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow rise d1">Bug Tracking System · Source included</span>
+      <div class="app-tile rise d2"><div class="app-tile-inner">🐛</div></div>
+      <h1 class="rise d3">BTS</h1>
+      <p class="tagline rise d3">Report bugs. Track them. Resolve them — faster.</p>
+      <p class="lede rise d4">
+        BTS is an enterprise-grade bug tracking system that enhances QA–developer
+        collaboration with advanced workflow management and real-time tracking
+        capabilities — so an issue never gets lost between the person who found
+        it and the person who fixes it.
+      </p>
+      <ul class="chips rise d5" style="list-style: none;">
+        <li class="chip">Angular</li>
+        <li class="chip">Spring Boot</li>
+        <li class="chip">MySQL</li>
+        <li class="chip">TypeScript</li>
+      </ul>
+      <p class="subline rise d5">full-stack · workflow management · real-time tracking</p>
+      <p class="rise d5" style="margin-top: 30px;">
+        <a class="hero-btn" href="../source-code.zip" download>Download the source →</a>
+      </p>
+
+      <div class="files-row rise d6" aria-hidden="true">
+        <span class="file-chip">🐞 reported<em>→</em></span>
+        <span class="file-chip">👀 in progress<em>→</em></span>
+        <span class="file-chip">✅ resolved</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <h2 class="section-title reveal">How it works</h2>
+      <p class="section-sub reveal" style="--d:.08s;">
+        The bug lifecycle, from first sighting to closed ticket.
+      </p>
+      <div class="steps">
+        <article class="step reveal" style="--d:.05s;">
+          <span class="step-num" aria-hidden="true">01</span>
+          <div class="step-icon">🐞</div>
+          <p class="step-label">Step 01</p>
+          <h3>Report</h3>
+          <p>QA files the bug with the details a developer actually needs —
+             structured and tracked in the system, not lost in a chat thread.</p>
+        </article>
+        <article class="step reveal" style="--d:.15s;">
+          <span class="step-num" aria-hidden="true">02</span>
+          <div class="step-icon">👀</div>
+          <p class="step-label">Step 02</p>
+          <h3>Track</h3>
+          <p>Workflow management moves each issue through its lifecycle with
+             real-time tracking, so QA and developers always see the same status.</p>
+        </article>
+        <article class="step reveal" style="--d:.25s;">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div class="step-icon">✅</div>
+          <p class="step-label">Step 03</p>
+          <h3>Resolve</h3>
+          <p>Developers fix, QA verifies, the ticket closes — a loop that cut
+             issue resolution time in half.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full stack, three layers -->
+  <section class="section onefile-section" id="stack">
+    <div class="container">
+      <div class="note-card reveal">
+        <div>
+          <h3>Full stack, three layers</h3>
+          <p>
+            BTS is built end-to-end: an Angular front end in TypeScript, Spring
+            Boot services behind it, and MySQL for persistence. Each layer does
+            its job, and the whole codebase is yours to take apart.
+          </p>
+          <ul class="facts">
+            <li>Enterprise-grade workflow management built in</li>
+            <li>Real-time tracking across the bug lifecycle</li>
+            <li>50% reduction in issue resolution time</li>
+          </ul>
+        </div>
+        <div class="tree" role="img" aria-label="BTS stack: Angular and TypeScript on the front end, Spring Boot services behind it, MySQL for the database."><b>BTS</b>
+├── <b>Angular + TypeScript</b>   <i>front end</i>
+├── <b>Spring Boot</b>            <i>back-end services</i>
+└── <b>MySQL</b>                  <i>database</i></div>
+      </div>
+
+      <aside class="notice reveal" style="--d:.12s;">
+        <strong>No deployment — the source is the artifact.</strong> The full
+        codebase ships as a single zip next to this page.
+        <a href="../source-code.zip" download>Download it here →</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CTA band -->
+  <section class="band">
+    <div class="container">
+      <h2 class="reveal">Part of a bigger portfolio</h2>
+      <p class="reveal" style="--d:.08s;">
+        Grab the source and dig in, or head back to see the rest of the collection.
+      </p>
+      <div class="band-actions reveal" style="--d:.16s;">
+        <a class="band-btn" href="../source-code.zip" download>Download Source Code →</a>
+        <a class="band-btn" href="../../../index.html#projects">← Back to Portfolio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      BTS — an Angular · Spring Boot project by <a href="../../../index.html">Priyanshu Gupta</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-reveal (mirrors the main site's .animate-in behavior)
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      var els = document.querySelectorAll('.reveal');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

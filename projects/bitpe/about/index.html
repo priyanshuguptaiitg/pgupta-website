@@ -264,6 +264,16 @@
       transform: translateY(-3px) scale(1.03);
       box-shadow: 0 15px 30px -8px rgb(0 0 0 / .4);
     }
+    .hero-btn {
+      display: inline-block; background: var(--grad); color: var(--white);
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 14px 30px; border-radius: 12px;
+      transition: all 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .hero-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
 
     /* ---- Source-note card ---- */
     .note-section { background: var(--g50); }
@@ -357,22 +367,23 @@
   <!-- Top bar -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="back-link" href="../../index.html#projects">← Back to Portfolio</a>
-      <a class="brand-link" href="../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
+      <a class="back-link" href="../../../index.html#projects">← Back to Portfolio</a>
+      <a class="brand-link" href="../../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <span class="eyebrow rise d1">PHP + MySQL · Source-code showcase</span>
+      <span class="eyebrow rise d1">PHP + MySQL · Live on this site · TiDB Cloud</span>
       <div class="app-tile rise d2"><div class="app-tile-inner">₿</div></div>
       <h1 class="rise d3">BitPe</h1>
       <p class="tagline rise d3">Bitcoin e-wallet web application</p>
       <p class="lede rise d4">
         BitPe is a bitcoin e-wallet built with PHP and MySQL. Users hold bitcoin,
         follow live price charts, send money to each other, and shop with bitcoin —
-        while an admin area handles users and approvals.
+        while an admin area handles users and approvals. It's running live on
+        this site right now.
       </p>
       <ul class="chips rise d5" style="list-style: none;">
         <li class="chip">PHP</li>
@@ -380,9 +391,12 @@
         <li class="chip">Chart.js</li>
         <li class="chip">Bootstrap</li>
       </ul>
+      <p class="rise d5" style="margin-top: 30px;">
+        <a class="hero-btn" href="../">Try the live app →</a>
+      </p>
 
       <figure class="shot rise d6">
-        <img src="images/banner.jpg" alt="BitPe project banner artwork">
+        <img src="../images/banner.jpg" alt="BitPe project banner artwork">
         <figcaption>images/banner.jpg — project artwork from the BitPe asset library</figcaption>
       </figure>
     </div>
@@ -458,16 +472,18 @@
     <div class="container">
       <div class="note-card reveal">
         <div>
-          <h3>A source-code showcase</h3>
+          <h3>This app is live.</h3>
           <p>
-            This page presents the project, but the application itself doesn't run on
-            this static site. The complete PHP source lives in this repository — in
-            this very folder — alongside the pages you're reading now.
+            BitPe runs in the same container as this portfolio — PHP executed in
+            place, data in TiDB Cloud, DB-backed sessions. It's a demo
+            deployment: the admin account is <strong>admin / password</strong>,
+            kept intentionally for visitors to look around.
           </p>
           <p>
-            To run it yourself you'll need <strong>PHP with MySQL</strong>: import
-            <strong>database.sql</strong> for the schema and seed data, then serve the
-            folder with PHP.
+            The complete source lives in this repository — in the folder this
+            page describes. To run it yourself you'll need <strong>PHP with
+            MySQL</strong>: import <strong>database.sql</strong> for the schema
+            and seed data, then serve the folder with PHP.
           </p>
         </div>
         <div class="tree" role="img" aria-label="Repository layout: php folder with application pages, api.php, core.php, database.sql, and images folder."><b>projects/bitpe/</b>
@@ -487,15 +503,18 @@
     <div class="container">
       <h2 class="reveal">Explore more projects</h2>
       <p class="reveal" style="--d:.08s;">
-        Head back to the portfolio to see the rest of the collection.
+        Try the live wallet, or head back to see the rest of the collection.
       </p>
-      <a class="band-btn reveal" style="--d:.16s;" href="../../index.html#projects">← Back to Portfolio</a>
+      <div class="reveal" style="--d:.16s;">
+        <a class="band-btn" href="../" style="margin-right: 14px;">Open the live app →</a>
+        <a class="band-btn" href="../../../index.html#projects">← Back to Portfolio</a>
+      </div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="container">
-      BitPe — a PHP + MySQL project by <a href="../../index.html">Priyanshu Gupta</a>
+      BitPe — a PHP + MySQL project by <a href="../../../index.html">Priyanshu Gupta</a>
     </div>
   </footer>
 

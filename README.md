@@ -41,15 +41,16 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
 │   └── images/
 │       └── profile.jpg
 ├── projects/
-│   ├── projects.json           # carousel data source
-│   ├── _template/              # copy this to start a new project page
-│   │   ├── index.html
+│   ├── projects.json           # carousel data source (incl. per-card action buttons)
+│   ├── _template/              # copy about/ from here to start a new project page
+│   │   ├── about/
+│   │   │   └── index.html      # showcase page template
 │   │   └── README.md
-│   ├── bts/                    # showcase page + source-code.zip
-│   ├── portfolio/              # showcase page + report.pdf
-│   ├── prohancer/              # showcase page + Prohancer.zip + extension/
-│   ├── bitpe/                  # live PHP app, executed by the container (see below)
-│   └── bookshub/               # live PHP file-sharing app (see below)
+│   ├── bts/                    # redirect → about/ + source-code.zip
+│   ├── portfolio/              # redirect → report.pdf + about/ + report.pdf
+│   ├── prohancer/              # redirect → about/ + Prohancer.zip + extension/
+│   ├── bitpe/                  # live PHP app at root + about/ showcase
+│   └── bookshub/               # live PHP file-sharing app + about/ showcase
 └── resume/
     ├── index.html
     └── resume.pdf
@@ -58,15 +59,19 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
 ## Project convention
 
 - One folder per project: `projects/<slug>/`, where `<slug>` is lowercase and
-  matches the folder name used in the `link` field of `projects.json`.
-- Each project page is self-contained: inline CSS in a `<style>` block, no
+  matches the folder name used in the `actions` hrefs of `projects.json`.
+- The project root renders the actual project: a live app entry point
+  (e.g. `index.php` for BitPe/BooksHub) or, when there is nothing runnable,
+  a small `index.html` redirect to `about/`.
+- Each project has a self-contained showcase page at
+  `projects/<slug>/about/index.html`: inline CSS in a `<style>` block, no
   frameworks, no build step, no external assets.
-- All paths are relative to the project folder. Screenshots live in
-  `projects/<slug>/images/`, downloads in the project folder itself
-  (for example `source-code.zip`). Never use root-absolute paths for these.
-- The `link` value in `projects.json` is relative (`projects/<slug>/`), so the
-  site works from any base path, including GitHub Pages project subpaths.
-- Every project page links back to `../../index.html#projects`.
+- Showcase pages link back to `../../../index.html#projects`; downloads and
+  screenshots live at the project root or in `projects/<slug>/images/` and are
+  referenced from `about/` as `../<file>` and `../images/<file>`. Never use
+  root-absolute paths.
+- Every `href` in `projects.json` is relative, so the site works from any
+  base path, including GitHub Pages project subpaths.
 - Colors and type come from the `:root` tokens in `assets/css/styles.css`.
   Do not introduce a second palette; project pages mirror the site theme.
 
@@ -75,17 +80,21 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
 1. Copy the template:
 
    ```bash
-   cp -R projects/_template projects/<slug>
+   mkdir -p projects/<slug>/about
+   cp projects/_template/about/index.html projects/<slug>/about/index.html
    ```
 
-2. Edit `projects/<slug>/index.html` and replace every `PLACEHOLDER` comment:
-   title, tagline, description paragraphs, tech chips, screenshot, and the
-   optional download link. Delete blocks that do not apply.
+2. Edit `projects/<slug>/about/index.html` and replace every `PLACEHOLDER`
+   comment: title, tagline, description paragraphs, tech chips, screenshot,
+   and the optional download link. Delete blocks that do not apply.
 
 3. Add screenshots to `projects/<slug>/images/` and uncomment the `<img>` block
-   in the template (relative path, e.g. `images/screenshot.png`).
+   in the template (relative path from `about/`, e.g. `../images/screenshot.png`).
 
-4. Append an entry to `projects/projects.json`:
+4. Create the project root: the app's entry point, or a redirect to `about/`
+   (copy `projects/bts/index.html` and adjust the `<title>`).
+
+5. Append an entry to `projects/projects.json`:
 
    ```json
    {
@@ -94,19 +103,26 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
      "title": "Project Title",
      "description": "One or two sentences describing the project.",
      "tech": ["Technology", "Technology"],
-      "impact": "Measurable result or short highlight",
-      "link": "projects/<slug>/"
+     "impact": "Measurable result or short highlight",
+     "actions": [
+       { "label": "View Project →", "href": "projects/<slug>/about/", "kind": "primary" },
+       { "label": "Source Code", "href": "projects/<slug>/source-code.zip", "kind": "secondary", "download": true }
+     ]
    }
    ```
 
-   `id` must be unique and sequential; `link` must point at the new folder. The
-   carousel renders entries in array order.
+   `id` must be unique and sequential. Each card renders an ordered button
+   pair from `actions`: `kind` is `"primary"` (showcase page), `"live"`
+   (running app — rendered as the active variant) or `"secondary"` (quiet
+   companion); add `"download": true` for file links. The carousel renders
+   entries in array order.
 
-5. Update `sitemap.xml` with the new URL, e.g.
-   `https://<domain>/projects/<slug>/`.
+6. Update `sitemap.xml` with the new URL, e.g.
+   `https://<domain>/projects/<slug>/about/`.
 
-6. Preview locally and confirm the project page loads, the back link returns to
-   the home page projects section, and the new card appears in the carousel.
+7. Preview locally and confirm the project page loads, the back link returns to
+   the home page projects section, and the new card appears in the carousel
+   with both buttons working.
 
 `projects/_template/README.md` repeats this workflow in short form next to the
 template.

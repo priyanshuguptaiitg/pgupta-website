@@ -525,7 +525,23 @@ async function loadProjectsFromJSON() {
 function renderProjects(projects) {
     const carousel = document.getElementById('projectCarousel');
     
-    const projectsHTML = projects.map((project, index) => `
+    const projectsHTML = projects.map((project, index) => {
+        const actionsHTML = (project.actions || []).map(action => {
+            // Map action kind to button classes: "live" is the primary
+            // variant for running apps, "primary" is the showcase page,
+            // "secondary" is the quiet companion button.
+            const kindClass = action.kind === 'live'
+                ? 'project-link--primary project-link--live'
+                : `project-link--${action.kind}`;
+            const downloadAttr = action.download ? ' download' : '';
+            
+            return `
+                <a href="${action.href}" class="project-link ${kindClass}"${downloadAttr} target="_blank" rel="noopener noreferrer">
+                    ${action.label}
+                </a>`;
+        }).join('');
+        
+        return `
         <div class="project-card ${index === 0 ? 'active' : ''}" data-project="${project.id}">
             <div class="project-icon">${project.icon}</div>
             <h3 class="project-title">${project.title}</h3>
@@ -535,12 +551,10 @@ function renderProjects(projects) {
             </div>
             <div class="project-impact">${project.impact}</div>
             <div class="project-links">
-                <a href="${project.link}" class="project-link" target="_blank" rel="noopener noreferrer">
-                    <span>👁️</span> View Details
-                </a>
+                ${actionsHTML}
             </div>
-        </div>
-    `).join('');
+        </div>`;
+    }).join('');
     
     carousel.innerHTML = projectsHTML;
 }
@@ -589,6 +603,18 @@ function initCarouselControls() {
     indicators.forEach((indicator, index) => {
         indicator.addEventListener('click', () => {
             navigateSlide(index);
+        });
+    });
+    
+    // Whole-card click opens the primary action;
+    // the buttons themselves handle their own navigation
+    cards.forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.project-link')) return;
+            const primaryAction = card.querySelector('.project-link');
+            if (primaryAction) {
+                window.open(primaryAction.getAttribute('href'), '_blank', 'noopener');
+            }
         });
     });
     

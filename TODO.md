@@ -34,7 +34,11 @@ Last updated: 2026-12-14 (after GitHub migration + Vercel wiring)
 
 ## Deployment topology
 
-- Repo: `github.com/priyanshuguptaiitg/pgupta-website` (main branch auto-deploys on push)
-- Portfolio → https://pgupta-website.vercel.app (Vercel project `pgupta`, static from repo root)
-- BitPe app → see decision pending on project `bitpe` (Vercel project, root `projects/bitpe`,
-  FrankenPHP container + TiDB Cloud)
+- Repo: `github.com/priyanshuguptaiitg/pgupta-website` (main branch)
+- **Only live deployment:** portfolio → https://pgupta-website.vercel.app
+  (Vercel project `pgupta`, static from repo root, auto-deploys on every push to main)
+- BitPe: NOT deployed. Vercel project `bitpe` (root `projects/bitpe`, FrankenPHP container,
+  TiDB env vars) is retained but disconnected from git and has no public domain.
+  To bring it back live: `vercel git connect https://github.com/priyanshuguptaiitg/pgupta-website`
+  in `projects/bitpe/`, then re-add the domain in the dashboard (or use a new one).
+  The app still runs locally: `php -S localhost:8090` from `projects/bitpe/`.

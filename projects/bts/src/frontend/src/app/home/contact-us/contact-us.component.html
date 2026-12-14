@@ -1,0 +1,32 @@
+<mat-card class="contact-us-box">
+  <mat-card-header>
+    <mat-card-title>Send Message</mat-card-title>
+    <mat-card-subtitle>Enter the issue you are facing</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+      <mat-form-field>
+        <mat-label>Enter your email</mat-label>
+        <input
+          matInput
+          placeholder="username@example.com"
+          [formControl]="email"
+          required
+        />
+        <mat-icon matSuffix>email</mat-icon>
+        <mat-error *ngIf="email.invalid">{{ getErrorMessage() }}</mat-error>
+      </mat-form-field>
+      <mat-form-field >
+        <mat-label>Issue type</mat-label>
+        <mat-select required>
+          <mat-option value="one">Forgot password</mat-option>
+          <mat-option value="two">Server down</mat-option>
+          <mat-option value="three">Others</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field >
+        <mat-label>Describe your issue here</mat-label>
+        <textarea matInput></textarea>
+      </mat-form-field>
+    <button type="submit" mat-raised-button color="primary">Submit</button>
+  </mat-card-content>
+</mat-card>

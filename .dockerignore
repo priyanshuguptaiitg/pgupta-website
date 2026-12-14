@@ -17,3 +17,5 @@ projects/bitpe/tests/
 projects/bitpe/.vercel/
 projects/bitpe/.claude/
 blob-helper/node_modules
+projects/bts/src/frontend/node_modules
+projects/bts/src/frontend/dist

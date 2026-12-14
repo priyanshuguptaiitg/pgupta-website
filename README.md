@@ -46,8 +46,8 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
 │   │   ├── about/
 │   │   │   └── index.html      # showcase page template
 │   │   └── README.md
-│   ├── bts/                    # redirect → about/ + source-code.zip
-│   ├── portfolio/              # redirect → report.pdf + about/ + report.pdf
+│   ├── bts/                    # redirect → about/ + src/ (Angular + Spring Boot source)
+│   ├── portfolio/              # Frontier explorer at root + about/ + report/ + src/
 │   ├── prohancer/              # redirect → about/ + Prohancer.zip + extension/
 │   ├── bitpe/                  # live PHP app at root + about/ showcase
 │   └── bookshub/               # live PHP file-sharing app + about/ showcase

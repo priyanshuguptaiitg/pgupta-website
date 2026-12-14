@@ -8,9 +8,10 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
 
 ## Roadmap — next steps
 
-- [ ] **Audit all project pages live.** Check each `/projects/*` page is reachable and
-  rendering correctly; decide whether the public source zips (`bts/source-code.zip`,
-  `prohancer/Prohancer.zip`) should stay downloadable; keep `_template` out of public reach.
+- [x] **Audit all project pages live.** — done. Every project has an about/
+  showcase and a working root; `_template` is blocked from public reach.
+  BTS source is integrated in-repo (`bts/src/`, zip removed — browse on
+  GitHub); the only remaining zip is `prohancer/Prohancer.zip`.
 - [x] **Make bookshub work.** — done. Persistent-storage refactor shipped: two
   storage drivers (local disk default, Vercel Blob via presigned direct uploads),
   TiDB `bookshub_files` metadata table, and a Node `blob-helper/` for presign/delete.

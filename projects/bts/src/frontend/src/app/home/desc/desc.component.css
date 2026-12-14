@@ -1,0 +1,18 @@
+body {
+    background-color: aqua;
+}
+
+.desc-box {
+    margin: 10rem 7rem 10rem 2rem;
+    /* background-image:  url("/assets/images/homebug.jpg"); */
+}
+
+.main-heading {
+    font-size: 3rem;
+    font-weight:500;
+}
+
+.sec-heading {
+    font-size: large;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+}

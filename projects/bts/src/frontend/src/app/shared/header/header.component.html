@@ -1,0 +1,27 @@
+<mat-toolbar color="primary" class="navbar">
+  <span>Bug Tracking System</span>
+  <div>
+    <a
+      mat-button
+      class="nav-item"
+      routerLinkActive="mat-accent"
+      [routerLink]="['home', 'about']"
+      >About</a
+    >
+    <a
+      mat-button
+      class="nav-item"
+      routerLinkActive="mat-accent"
+      [routerLink]="['home', 'contact-us']"
+      >Contact Us</a
+    >
+    <a
+      mat-raised-button
+      color="accent"
+      class="nav-item"
+      routerLinkActive="mat-accent"
+      [routerLink]="['home', 'login']"
+      >Login</a
+    >
+  </div>
+</mat-toolbar>

@@ -1,0 +1,11 @@
+.login-box {
+    padding: 7rem 4rem;
+}
+
+mat-form-field {
+    display: block;
+}
+
+.login-btn {
+    margin-top: 5px;
+}

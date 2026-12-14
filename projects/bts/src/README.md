@@ -71,6 +71,23 @@ Corporate-network note: behind the Zscaler proxy, `./mvnw` needs
 `MAVEN_OPTS='-Djavax.net.ssl.trustStoreType=KeychainStore'` so Java trusts
 the proxy's TLS interception CA.
 
+## Run it on Vercel (this site)
+
+BTS is live at https://pgupta-website.vercel.app/projects/bts/app/ — the
+Angular UI served statically by the site container, and the Spring Boot API
+running as its own Java container service (`bts-api`, see the root
+`vercel.json`). Both halves share one origin, so there is no CORS juggling:
+the UI calls the API at `/projects/bts/api/*` (`server.servlet.context-path`
+matches the public route; local dev uses the same prefix).
+
+- `bts_db` on the TiDB cluster is created and seeded automatically on first
+  boot (`createDatabaseIfNotExist=true` in the JDBC URL + `data.sql`) — no
+  manual schema step.
+- Expect a slow first request after idle: the JVM container cold-starts and
+  TiDB wakes up (tens of seconds). Subsequent requests are fast.
+- Demo logins are public by design; anyone can log in and add/delete demo
+  data. It's a demo, not a product.
+
 ## Verification (2026-12-15, this machine)
 
 - Angular 12 production build: **OK** — 915 kB initial bundle (AOT, strict

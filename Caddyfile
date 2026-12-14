@@ -10,5 +10,12 @@
 	@blocked path /.git/* /.vercel/* /.claude/* /scripts/* /nohup.out *.sql *.md *.log *.htaccess /projects/bitpe/config.local.php /projects/bitpe/tests/* /projects/bitpe/jobs/* /projects/_template/* /blob-helper/* /Dockerfile /Caddyfile /vercel.json /.dockerignore
 	respond @blocked 404
 
+	# BTS Angular app: serve the built files with an SPA fallback so deep
+	# links (/projects/bts/app/home/login, /admin/1/requests) hit index.html.
+	handle /projects/bts/app/* {
+		try_files {path} /projects/bts/app/index.html
+		file_server
+	}
+
 	php_server
 }

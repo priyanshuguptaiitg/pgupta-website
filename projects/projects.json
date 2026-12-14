@@ -9,7 +9,7 @@
     "actions": [
       {
         "label": "Open App →",
-        "href": "projects/bts/",
+        "href": "projects/bts/app/",
         "kind": "live"
       },
       {

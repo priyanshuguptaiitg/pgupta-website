@@ -24,9 +24,9 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
 .
 ├── index.html                  # home page (single page, anchors per section)
 ├── README.md                   # this file
-├── Dockerfile                  # FrankenPHP 1-php8.4-alpine container (live deployment)
-├── Caddyfile                   # Caddy config for the container
-├── vercel.json                 # framework "container", region iad1
+├── Dockerfile                  # site service: FrankenPHP + the BTS Angular build
+├── Caddyfile                   # Caddy config for the site service
+├── vercel.json                 # two container services (site + bts-api), region iad1
 ├── robots.txt                  # crawl rules; Sitemap: line points at sitemap.xml
 ├── sitemap.xml                 # absolute <loc> URLs; domain set by set-domain.py
 ├── .htaccess                   # Apache config (ignored by GitHub Pages/Netlify)
@@ -222,17 +222,24 @@ host — the local-disk driver just works out of the box.
 
 ## Deployment (live site)
 
-The site is served by a single Vercel **container** project:
+The site is one Vercel project running **two container services** (Vercel
+Services, beta):
 
 - **Vercel project:** `pgupta` (team `priyanshuguptaiitgs-projects`) —
   https://vercel.com/priyanshuguptaiitgs-projects/pgupta
 - **Live URL:** https://pgupta-website.vercel.app
-- **What runs:** the root `Dockerfile` (FrankenPHP `1-php8.4-alpine` with the
-  `mysqli` and `pdo_mysql` extensions, plus Node for bookshub's Blob helper), a
-  `Caddyfile`, and `vercel.json` (framework `"container"`, region `iad1`).
-- **Routing:** `/` serves the static portfolio; `/projects/bitpe/*` and
-  `/projects/bookshub/*` are executed as PHP by FrankenPHP in place.
-- **Deploys:** every push to `main` auto-deploys.
+- **`site` service** (root `Dockerfile`): FrankenPHP `1-php8.4-alpine` with
+  the `mysqli` and `pdo_mysql` extensions, plus Node for bookshub's Blob
+  helper. A multi-stage build also compiles the BTS Angular app (Node 16) and
+  serves it statically at `/projects/bts/app/` (SPA fallback via the
+  `Caddyfile`).
+- **`bts-api` service** (`projects/bts/src/backend/Dockerfile`): the Spring
+  Boot BTS API as a Java container — multi-stage Maven build over a slim JRE.
+- **Routing** (`vercel.json` rewrites): `/` serves the static portfolio;
+  `/projects/bitpe/*` and `/projects/bookshub/*` are executed as PHP by
+  FrankenPHP in place; `/projects/bts/api/*` is routed to the `bts-api`
+  service; everything else goes to `site`.
+- **Deploys:** every push to `main` auto-deploys (all services together).
 
 ### Database (TiDB Cloud)
 
@@ -251,12 +258,20 @@ production **and** preview): `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
 `APP_URL` (`https://pgupta-website.vercel.app/projects/bitpe`), and
 `APP_ENV=production`.
 
+BTS uses the **same cluster**: its `bts_db` database is created and seeded
+automatically on first boot (`createDatabaseIfNotExist=true` in the JDBC URL +
+`data.sql`). The Java service reads `SPRING_DATASOURCE_URL`,
+`SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` (also set for
+production and preview).
+
 ### Local development
 
 - **Portfolio:** static — see [Local preview](#local-preview).
 - **BitPe:** run `php -S localhost:8090` from `projects/bitpe/` against a
   local MySQL; local credentials live in the git-ignored
   `projects/bitpe/config.local.php`.
+- **BTS:** see `projects/bts/src/README.md` (backend + frontend, with the
+  Vercel deployment notes).
 
 ### Static hosting alternative
 

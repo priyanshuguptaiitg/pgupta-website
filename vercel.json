@@ -1,5 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "container",
+  "services": {
+    "site": {
+      "root": ".",
+      "runtime": "container"
+    },
+    "bts-api": {
+      "root": "projects/bts/src/backend",
+      "runtime": "container"
+    }
+  },
+  "rewrites": [
+    { "source": "/projects/bts/api/(.*)", "destination": { "service": "bts-api" } },
+    { "source": "/(.*)", "destination": { "service": "site" } }
+  ],
   "regions": ["iad1"]
 }

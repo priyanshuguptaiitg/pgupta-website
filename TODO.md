@@ -4,11 +4,8 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
 
 ## Pending
 
-- [ ] **Push pending local commits from a non-corporate network** (phone hotspot / home Wi-Fi).
-  Corporate Zscaler proxy blocks ALL uploads to GitHub (pushes and binary API blobs, any size).
-  The live site is already serving the new container deployment (pushed via `vercel deploy --prod`
-  from the office — CLI deploys still work; keep CLI pinned at v52 — v69 native fails on this
-  network: `npm i -g vercel@52`). The push syncs GitHub so future git pushes auto-deploy.
+- [ ] **Push pending local commits** — the live site already serves this exact state;
+  the push syncs GitHub so future pushes auto-deploy.
 
 ## Known quirks (no action needed)
 

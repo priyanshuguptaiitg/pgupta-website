@@ -73,8 +73,8 @@ projects/<slug>/
      "tech": ["Technology", "Technology"],
      "impact": "Measurable result or short highlight",
      "actions": [
-       { "label": "View Project →", "href": "projects/<slug>/about/", "kind": "primary" },
-       { "label": "Source Code", "href": "projects/<slug>/source-code.zip", "kind": "secondary", "download": true }
+       { "label": "Open App →", "href": "projects/<slug>/", "kind": "live" },
+       { "label": "View Details", "href": "projects/<slug>/about/", "kind": "secondary" }
      ]
    }
    ```
@@ -87,16 +87,12 @@ projects/<slug>/
    | `description` | string | Card body copy; keep it short.                                       |
    | `tech`     | string[] | Rendered as `.tech-tag` chips on the card.                             |
    | `impact`   | string   | Highlight line under the tech tags (may include an emoji).             |
-   | `actions`  | array    | Ordered button pair on the card — primary first.                      |
+   | `actions`  | array    | The card's button pair — primary first.                               |
 
-   Each `actions` entry: `label` (button text), `href` (relative path),
-   `kind` (`"primary"` showcase page, `"live"` running app — rendered as the
-   active variant with a pulse, `"secondary"` quiet companion), and an
-   optional `download: true` for file links (zips, PDFs).
-
-   Live apps (see BitPe/BooksHub entries) use:
-   `{ "label": "Open App →", "href": "projects/<slug>/", "kind": "live" }`
-   plus `{ "label": "About", "href": "projects/<slug>/about/", "kind": "secondary" }`.
+   Every card uses the same pair: `Open App →` (`kind: "live"`, the active
+   gradient variant with pulse) pointing at the project root, and
+   `View Details` (`kind: "secondary"`, quiet outline) pointing at the
+   showcase page. See the existing entries in `projects.json` for examples.
 
    The carousel in `assets/js/script.js` renders cards in array order, so append
    new entries at the end unless the order should change.

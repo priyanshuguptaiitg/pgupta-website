@@ -8,15 +8,14 @@
     "impact": "📈 50% reduction in issue resolution time",
     "actions": [
       {
-        "label": "View Project →",
-        "href": "projects/bts/about/",
-        "kind": "primary"
+        "label": "Open App →",
+        "href": "projects/bts/",
+        "kind": "live"
       },
       {
-        "label": "Source Code",
-        "href": "projects/bts/source-code.zip",
-        "kind": "secondary",
-        "download": true
+        "label": "View Details",
+        "href": "projects/bts/about/",
+        "kind": "secondary"
       }
     ]
   },
@@ -29,15 +28,14 @@
     "impact": "📊 25% improvement in risk-adjusted returns",
     "actions": [
       {
-        "label": "View Project →",
-        "href": "projects/portfolio/about/",
-        "kind": "primary"
+        "label": "Open App →",
+        "href": "projects/portfolio/",
+        "kind": "live"
       },
       {
-        "label": "Report",
-        "href": "projects/portfolio/report.pdf",
-        "kind": "secondary",
-        "download": true
+        "label": "View Details",
+        "href": "projects/portfolio/about/",
+        "kind": "secondary"
       }
     ]
   },
@@ -55,7 +53,7 @@
         "kind": "live"
       },
       {
-        "label": "About",
+        "label": "View Details",
         "href": "projects/bitpe/about/",
         "kind": "secondary"
       }
@@ -70,15 +68,14 @@
     "impact": "⚡ 30% improvement in task completion rate",
     "actions": [
       {
-        "label": "View Project →",
-        "href": "projects/prohancer/about/",
-        "kind": "primary"
+        "label": "Open App →",
+        "href": "projects/prohancer/",
+        "kind": "live"
       },
       {
-        "label": "Source Code",
-        "href": "projects/prohancer/Prohancer.zip",
-        "kind": "secondary",
-        "download": true
+        "label": "View Details",
+        "href": "projects/prohancer/about/",
+        "kind": "secondary"
       }
     ]
   },
@@ -96,7 +93,7 @@
         "kind": "live"
       },
       {
-        "label": "About",
+        "label": "View Details",
         "href": "projects/bookshub/about/",
         "kind": "secondary"
       }

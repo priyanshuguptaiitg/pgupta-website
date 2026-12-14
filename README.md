@@ -105,17 +105,18 @@ deployment additionally runs the PHP sub-projects in a FrankenPHP container
      "tech": ["Technology", "Technology"],
      "impact": "Measurable result or short highlight",
      "actions": [
-       { "label": "View Project →", "href": "projects/<slug>/about/", "kind": "primary" },
-       { "label": "Source Code", "href": "projects/<slug>/source-code.zip", "kind": "secondary", "download": true }
+       { "label": "Open App →", "href": "projects/<slug>/", "kind": "live" },
+       { "label": "View Details", "href": "projects/<slug>/about/", "kind": "secondary" }
      ]
    }
    ```
 
-   `id` must be unique and sequential. Each card renders an ordered button
-   pair from `actions`: `kind` is `"primary"` (showcase page), `"live"`
-   (running app — rendered as the active variant) or `"secondary"` (quiet
-   companion); add `"download": true` for file links. The carousel renders
-   entries in array order.
+   `id` must be unique and sequential. Every card renders the same button
+   pair from `actions`: `Open App →` (`kind: "live"`, the active gradient
+   variant with pulse) pointing at the project root — the app or its
+   entry point — and `View Details` (`kind: "secondary"`, quiet outline)
+   pointing at the showcase page. The carousel renders entries in array
+   order.
 
 6. Update `sitemap.xml` with the new URL, e.g.
    `https://<domain>/projects/<slug>/about/`.

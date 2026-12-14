@@ -9,6 +9,36 @@
    point at assets/.
    ============================================================ */
 
+/* ------------------ extension runtime seam ------------------
+   chrome.* exists only inside the installed extension. When the
+   popup runs as a web demo (projects/prohancer/ on the site),
+   the calls are guarded and the blocker falls back to
+   localStorage with the same get/set shape. */
+
+const ext = typeof chrome !== "undefined" ? chrome : null;
+
+const localStore =
+  ext && ext.storage && ext.storage.local
+    ? ext.storage.local
+    : {
+        get(keys, callback) {
+          const out = {};
+          (Array.isArray(keys) ? keys : [keys]).forEach((key) => {
+            const raw = window.localStorage.getItem("prohancer:" + key);
+            if (raw !== null) out[key] = JSON.parse(raw);
+          });
+          callback(out);
+        },
+        set(items) {
+          Object.keys(items).forEach((key) => {
+            window.localStorage.setItem(
+              "prohancer:" + key,
+              JSON.stringify(items[key])
+            );
+          });
+        },
+      };
+
 /* ------------------ view router ------------------ */
 
 const VIEW_TITLES = {
@@ -126,14 +156,17 @@ function initTimer() {
     resume.addEventListener("click", function () {
       myinterval = setInterval(timer, 1000);
     });
-    function timer() {
-      const newhours = Math.floor(totalSec / 3600);
-      const newminutes = Math.floor((totalSec / 60) % 60);
-      const newseconds = totalSec % 60;
-      displayTime.value = `${newhours}:${newminutes}:${newseconds}`;
-      if (totalSec > 0) totalSec--;
-      if (totalSec === 0) musicSound.play();
+  function timer() {
+    if (totalSec > 0) totalSec--;
+    const newhours = Math.floor(totalSec / 3600);
+    const newminutes = Math.floor((totalSec / 60) % 60);
+    const newseconds = totalSec % 60;
+    displayTime.value = `${newhours}:${newminutes}:${newseconds}`;
+    if (totalSec === 0) {
+      musicSound.play();
+      clearInterval(myinterval);
     }
+  }
     reset.addEventListener("click", function () {
       window.location.reload();
     });
@@ -217,7 +250,11 @@ function initReminders() {
 
       // Unique alarm name per reminder (carries the note for the
       // notification); re-using one name would overwrite previous alarms.
-      chrome.alarms.create("remind|" + note, { when: alarm_date.getTime() });
+      // In the web demo (no chrome.alarms) the entry is still saved
+      // and listed — it just can't fire outside the extension.
+      if (ext && ext.alarms) {
+        ext.alarms.create("remind|" + note, { when: alarm_date.getTime() });
+      }
 
       document.getElementById("rem-hour").value = "12";
       document.getElementById("rem-minutes").value = "00";
@@ -258,168 +295,194 @@ function initReminders() {
 }
 
 /* ============================================================
-   Tasks (from 4tasks.js) — ids unchanged; #title/#date are the
-   shared topbar elements, #body is the <body> element
+   Tasks — { text, done } model: completing keeps history,
+   per-row delete, progress header, clear-done, Enter to add.
+   The add bar and progress stay fixed; the list scrolls in
+   its own region (.todos-scroll).
    ============================================================ */
 
 function initTasks() {
-  var temp;
-  var url;
-  var input;
-  var des;
-  var lat, lon;
-  function get_todos() {
-    var todos = new Array();
-    var todos_str = localStorage.getItem("todo");
-    if (todos_str !== null) {
-      todos = JSON.parse(todos_str);
-    }
-    return todos;
-  }
-  function get_color() {
-    var color = localStorage.getItem("color");
-    return color;
-  }
-  function get_fontColor() {
-    var color = localStorage.getItem("fontColor");
-    return color;
-  }
-  function add() {
-    var audio = new Audio("assets/button.mp3");
-    audio.play();
-    var task = document.getElementById("task").value;
-    if (task == "") {
-      document.getElementById("task").focus();
-      return;
-    }
-    var todos = get_todos();
-    todos.push(task);
-    localStorage.setItem("todo", JSON.stringify(todos));
-    show();
-    document.getElementById("task").value = null;
-    document.getElementById("task").focus();
-    return false;
-  }
-  function removee() {
-    var audio = new Audio("assets/Task Complete.mp3");
-    audio.play();
-    var id = this.getAttribute("id");
-    var todos = get_todos();
-    todos.splice(id, 1);
-    localStorage.setItem("todo", JSON.stringify(todos));
-    show();
-    return false;
-  }
-  function redcolorChange() {
-    localStorage.setItem("color", "#963019");
-    localStorage.setItem("titleColor", "#16174f");
-    show();
-    document.getElementById("task").focus();
-  }
-  function blackFont() {
-    localStorage.setItem("fontColor", "black");
-    show();
-    document.getElementById("task").focus();
-  }
-  function whiteFont() {
-    localStorage.setItem("fontColor", "white");
-    show();
-    document.getElementById("task").focus();
-  }
-  function greyFont() {
-    localStorage.setItem("fontColor", "grey");
-    show();
-    document.getElementById("task").focus();
-  }
-  function greencolorChange() {
-    var color = get_color();
-    localStorage.setItem("color", "#49412c");
-    localStorage.setItem("titleColor", "#97743a");
-    show();
-    document.getElementById("task").focus();
-  }
-  function bluecolorChange() {
-    localStorage.setItem("color", "#62bcfa");
-    localStorage.setItem("titleColor", "#6534ff");
-    show();
-    document.getElementById("task").focus();
-  }
-  function pinkcolorChange() {
-    localStorage.setItem("color", "#FFB2AE");
-    localStorage.setItem("titleColor", "#efefef");
-    show();
-    document.getElementById("task").focus();
-  }
-  function yellowcolorChange() {
-    localStorage.setItem("color", "#aa863a");
-    localStorage.setItem("titleColor", "#49412c");
-    show();
-    document.getElementById("task").focus();
-  }
-  function cyancolorChange() {
-    localStorage.setItem("color", "#20b2aa");
-    localStorage.setItem("titleColor", "#49412c");
-    show();
-    document.getElementById("task").focus();
+  const taskInput = document.getElementById("task");
+  const addButton = document.getElementById("add");
+  const listEl = document.getElementById("todos");
+  const motButton = document.getElementById("mot");
+  const progressBlock = document.getElementById("progress-block");
+  const progressLabel = document.getElementById("progress-label");
+  const progressFill = document.getElementById("progress-fill");
+  const clearDoneButton = document.getElementById("clear-done");
+
+  /* ---------- helpers ---------- */
+
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function show() {
-    var todos = get_todos();
-    var color = get_color();
-    var titleColor = localStorage.getItem("titleColor");
-    var fontColor = get_fontColor();
-    var l1 = todos.length;
-    document.getElementById("title").style.color = titleColor;
-    document.getElementById("date").style.color = titleColor;
-    document.getElementById("add").style.color = titleColor;
-    document.getElementById("task").style.color = titleColor;
-    document.getElementById("body").style.backgroundColor = color;
-    document.getElementById("todos").style.color = fontColor;
-    var html = "<ul>";
-    for (var i = 0; i < todos.length; i++) {
-      html +=
-        "<li>" +
-        "   " +
-        '<input type = "checkbox" class="removee" id="' +
-        i +
-        '"></input>' +
-        todos[i] +
-        "</li>";
+  /* localStorage["todo"] is an array of { text, done }.
+     Legacy builds stored plain strings — those are read as
+     { text, done: false } and the normalized array is re-saved,
+     so nobody loses their list on upgrade. */
+  function loadTodos() {
+    let stored = [];
+    const raw = localStorage.getItem("todo");
+    if (raw !== null) {
+      try {
+        stored = JSON.parse(raw);
+      } catch (e) {
+        stored = [];
+      }
     }
-    html += "</ul>";
-    chrome.action.setBadgeText({ text: todos.length.toString() });
-    document.getElementById("todos").innerHTML = html;
-    var buttons = document.getElementsByClassName("removee");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", removee);
+    if (!Array.isArray(stored)) stored = [];
+    let migrated = false;
+    const todos = [];
+    for (const entry of stored) {
+      if (typeof entry === "string") {
+        migrated = true;
+        if (entry !== "") todos.push({ text: entry, done: false });
+      } else if (entry && typeof entry === "object" && typeof entry.text === "string") {
+        todos.push({ text: entry.text, done: Boolean(entry.done) });
+      } else {
+        migrated = true;
+      }
+    }
+    if (migrated) localStorage.setItem("todo", JSON.stringify(todos));
+    return todos;
+  }
+
+  let todos = loadTodos();
+
+  function save() {
+    localStorage.setItem("todo", JSON.stringify(todos));
+  }
+
+  /* ---------- render ---------- */
+
+  function rowHtml(task, index) {
+    const label = escapeHtml(task.text);
+    return (
+      '<li class="task-row' + (task.done ? " done" : "") + '">' +
+      '<input type="checkbox" class="task-check" data-index="' + index + '"' +
+      (task.done ? " checked" : "") +
+      ' aria-label="' + (task.done ? "Mark as not done: " : "Mark as done: ") + label + '">' +
+      '<span class="task-text">' + label + "</span>" +
+      '<button type="button" class="task-del" data-index="' + index + '" aria-label="Delete task: ' + label + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+      "</button></li>"
+    );
+  }
+
+  function render() {
+    const total = todos.length;
+    const done = todos.filter((task) => task.done).length;
+    const pending = total - done;
+
+    if (total === 0) {
+      progressBlock.hidden = true;
+    } else {
+      progressBlock.hidden = false;
+      if (pending === 0) {
+        progressLabel.textContent = "All done — nice work.";
+        progressLabel.classList.add("is-complete");
+      } else {
+        progressLabel.textContent = done + " of " + total + " done";
+        progressLabel.classList.remove("is-complete");
+      }
+      progressFill.style.width = Math.round((done / total) * 100) + "%";
+    }
+
+    clearDoneButton.hidden = done === 0;
+    clearDoneButton.textContent = "Clear done (" + done + ")";
+
+    if (total === 0) {
+      listEl.innerHTML = "";
+    } else {
+      let html = '<ul class="task-pending">';
+      todos.forEach((task, index) => {
+        if (!task.done) html += rowHtml(task, index);
+      });
+      html += "</ul>";
+      if (done > 0) {
+        html += '<div class="done-label">Done (' + done + ")</div>";
+        html += '<ul class="task-done">';
+        todos.forEach((task, index) => {
+          if (task.done) html += rowHtml(task, index);
+        });
+        html += "</ul>";
+      }
+      listEl.innerHTML = html;
+    }
+
+    /* badge shows the pending count, guarded by the ext seam */
+    if (ext && ext.action) {
+      ext.action.setBadgeText({ text: String(pending) });
     }
   }
-  function motivation() {
-    var audio = new Audio("assets/JUST DO IT.mp3");
-    audio.play();
+
+  /* ---------- interactions ---------- */
+
+  function addTask() {
+    const text = taskInput.value.trim();
+    if (text === "") {
+      taskInput.focus();
+      return;
+    }
+    new Audio("assets/button.mp3").play();
+    todos.push({ text: text, done: false });
+    save();
+    render();
+    taskInput.value = "";
+    taskInput.focus();
   }
-  document.getElementById("task").addEventListener("keyup", function (event) {
-    event.preventDefault();
-    if (event.keycode == 13) {
-      document.getElementById("add").click();
+
+  addButton.addEventListener("click", addTask);
+
+  /* Enter adds — the old event.keycode check never fired */
+  taskInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addTask();
     }
   });
-  document.getElementById("add").addEventListener("click", add);
-  get_color();
-  document.getElementById("redd").addEventListener("click", redcolorChange);
-  document.getElementById("greenn").addEventListener("click", greencolorChange);
-  document.getElementById("bluee").addEventListener("click", bluecolorChange);
-  document.getElementById("yellow").addEventListener("click", yellowcolorChange);
-  document.getElementById("pink").addEventListener("click", pinkcolorChange);
-  document.getElementById("cyan").addEventListener("click", cyancolorChange);
-  get_fontColor();
-  document.getElementById("fcolor").addEventListener("click", blackFont);
-  document.getElementById("wcolor").addEventListener("click", whiteFont);
-  document.getElementById("gcolor").addEventListener("click", greyFont);
-  document.getElementById("mot").addEventListener("click", motivation);
-  var date = new Date();
-  document.getElementById("date").innerHTML = date.toDateString();
-  show();
+
+  /* one delegated listener survives every re-render */
+  listEl.addEventListener("click", (event) => {
+    const check = event.target.closest(".task-check");
+    if (check) {
+      const index = Number(check.dataset.index);
+      if (!todos[index]) return;
+      todos[index].done = !todos[index].done;
+      if (todos[index].done) {
+        new Audio("assets/Task Complete.mp3").play();
+      }
+      save();
+      render();
+      return;
+    }
+    const del = event.target.closest(".task-del");
+    if (del) {
+      const index = Number(del.dataset.index);
+      if (!todos[index]) return;
+      todos.splice(index, 1);
+      save();
+      render();
+    }
+  });
+
+  clearDoneButton.addEventListener("click", () => {
+    todos = todos.filter((task) => !task.done);
+    save();
+    render();
+  });
+
+  motButton.addEventListener("click", () => {
+    new Audio("assets/JUST DO IT.mp3").play();
+  });
+
+  render();
 }
 
 /* ============================================================
@@ -433,18 +496,24 @@ function initBlocker() {
   const save = document.getElementById("save");
   const checkbox = document.getElementById("checkbox");
   textarea.placeholder = ["facebook.com", "google.com", "youtube.com"].join("\n");
+  let saveTimer;
   save.addEventListener("click", () => {
     const blocked = textarea.value
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
-    chrome.storage.local.set({ blocked });
+    localStore.set({ blocked });
+    save.textContent = "Saved \u2713";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      save.textContent = "Save";
+    }, 1200);
   });
   checkbox.addEventListener("change", (event) => {
     const enabled = event.target.checked;
-    chrome.storage.local.set({ enabled });
+    localStore.set({ enabled });
   });
-  chrome.storage.local.get(["blocked", "enabled"], function (local) {
+  localStore.get(["blocked", "enabled"], function (local) {
     const { blocked, enabled } = local;
     if (!Array.isArray(blocked)) {
       return;

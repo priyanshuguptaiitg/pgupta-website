@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/popup.css" />
 </head>
 
-<body id="body">
+<body>
   <div class="shell">
     <header class="topbar">
       <span class="brand"><span class="brand-mark"></span>Prohancer</span>
@@ -181,40 +181,21 @@
             <input id="task" type="text" placeholder="Write your task here" aria-label="New task" />
             <button id="add" class="btn-primary btn-add" type="button">Add</button>
           </div>
-          <p class="hint hint-left">Tick a task when it's done — it plays a chime and leaves the list.</p>
         </section>
 
-        <div class="todos" id="todos"></div>
-
-        <section class="card styles-card">
-          <div class="style-row">
-            <div class="style-group">
-              <span class="group-label">Theme</span>
-              <div class="swatches">
-                <button id="redd" class="swatch sw-rust" type="button" title="Rust" aria-label="Rust theme"></button>
-                <button id="greenn" class="swatch sw-olive" type="button" title="Olive"
-                  aria-label="Olive theme"></button>
-                <button id="bluee" class="swatch sw-sky" type="button" title="Sky" aria-label="Sky theme"></button>
-                <button id="yellow" class="swatch sw-brass" type="button" title="Brass"
-                  aria-label="Brass theme"></button>
-                <button id="pink" class="swatch sw-rose" type="button" title="Rose" aria-label="Rose theme"></button>
-                <button id="cyan" class="swatch sw-teal" type="button" title="Teal" aria-label="Teal theme"></button>
-              </div>
-            </div>
-            <div class="style-group">
-              <span class="group-label">Text</span>
-              <div class="swatches">
-                <button id="fcolor" class="swatch sw-ink" type="button" title="Black text"
-                  aria-label="Black text"></button>
-                <button id="wcolor" class="swatch sw-paper" type="button" title="White text"
-                  aria-label="White text"></button>
-                <button id="gcolor" class="swatch sw-ash" type="button" title="Grey text"
-                  aria-label="Grey text"></button>
-              </div>
-            </div>
+        <div class="progress-block" id="progress-block" hidden>
+          <div class="progress-head">
+            <span class="progress-label" id="progress-label"></span>
+            <button class="clear-done" id="clear-done" type="button" hidden></button>
           </div>
-          <button id="mot" class="mot-btn" type="button">Motivate me</button>
-        </section>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+
+        <div class="todos-scroll">
+          <div class="todos" id="todos"></div>
+        </div>
+
+        <button id="mot" type="button">Motivate me</button>
       </main>
     </section>
 

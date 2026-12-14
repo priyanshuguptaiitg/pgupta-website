@@ -5,9 +5,11 @@
    4tasks/5blocker.css) appears once, followed by the per-tool
    component styles and the view system.
    Ink & amber instrument theme, built for a 380px popup.
-   Note: tasks swatches repaint the body and topbar text inline,
-   so shared chrome uses translucent neutrals that sit well on
-   both dark and light user-chosen backgrounds.
+   Fixed 380×600 app shell: topbar and dock never move; .content
+   is the single internal scroll region, so no amount of data
+   can change the popup's height. (The tasks view fixes its add
+   bar and scrolls the list in .todos-scroll instead — still
+   exactly one scroll region per view.)
    ============================================================ */
 
 :root {
@@ -35,15 +37,19 @@
   box-sizing: border-box;
 }
 
+/* fixed app shell — the popup never grows past Chrome's 600px maximum */
 html {
   background: var(--bg-deep);
   color-scheme: dark;
+  height: 600px;
+  overflow: hidden;
 }
 
 body {
   margin: 0 auto;
   width: 380px;
-  min-height: 560px;
+  height: 600px;
+  overflow: hidden;
   font-family: var(--font);
   color: var(--text);
   background:
@@ -87,7 +93,7 @@ body::after {
 .shell {
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  height: 100%;
 }
 
 /* ---------------- top bar ---------------- */
@@ -149,8 +155,11 @@ body::after {
   animation: viewIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
+/* the only scroll region — lists grow the scroll, never the shell */
 .content {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -158,6 +167,7 @@ body::after {
 }
 
 .content > * {
+  flex-shrink: 0;
   animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
@@ -175,11 +185,9 @@ body::after {
 
 /* ---------------- dock (bottom nav) ---------------- */
 
+/* last flex item of the fixed shell — always pinned below the content */
 .dock {
-  position: sticky;
-  bottom: 0;
   z-index: 20;
-  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
@@ -228,13 +236,6 @@ body::after {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
   padding: 14px;
-}
-
-/* tasks cards sit on swatch-repaintable backgrounds */
-.card.add-card,
-.card.styles-card {
-  background: rgba(0, 0, 0, 0.16);
-  border-color: rgba(0, 0, 0, 0.22);
 }
 
 .field-label {
@@ -885,8 +886,13 @@ body::after {
 }
 
 /* ============================================================
-   Tasks view
+   Tasks view — fixed add bar + progress, scrolling list
    ============================================================ */
+
+/* tasks content is a fixed column; only the list scrolls */
+#view-tasks .content {
+  overflow: hidden;
+}
 
 .add-card {
   display: flex;
@@ -899,14 +905,13 @@ body::after {
   gap: 9px;
 }
 
-/* light field so both dark and light title colors stay readable */
 #task {
   min-width: 0;
   padding: 11px 13px;
-  background: rgba(255, 255, 255, 0.93);
-  border: 1px solid transparent;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 11px;
-  color: #17181c;
+  color: var(--text);
   font-family: var(--font);
   font-size: 13.5px;
   outline: none;
@@ -914,25 +919,91 @@ body::after {
 }
 
 #task::placeholder {
-  color: #8a8f9a;
+  color: var(--text-faint);
 }
 
 #task:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(242, 163, 60, 0.18);
+  box-shadow: 0 0 0 3px rgba(242, 163, 60, 0.15);
 }
 
 .btn-add {
   padding: 11px 18px;
 }
 
-/* task list — written by JS as <ul><li><input class="removee"> */
+/* progress header */
+.progress-block {
+  padding: 0 2px;
+}
+
+.progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.progress-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-label.is-complete {
+  color: var(--accent);
+}
+
+.clear-done {
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint);
+  padding: 3px 4px;
+  border-radius: 7px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.clear-done:hover {
+  color: var(--danger);
+  background: rgba(229, 83, 75, 0.08);
+}
+
+.progress-track {
+  margin-top: 7px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  box-shadow: 0 0 8px var(--accent-glow);
+  transition: width 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* the list scroller — the only scroll region in this view */
+.todos-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
 .todos {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 54px;
-  color: var(--text);
 }
 
 .todos:empty::before {
@@ -954,108 +1025,128 @@ body::after {
   gap: 8px;
 }
 
-/* fixed 44px rows — block layout (not flex) so the bare JS text
-   node gets single-line ellipsis; line-height centers the content */
-#todos li {
-  height: 44px;
-  line-height: 42px;
-  padding: 0 13px;
-  border-radius: 11px;
-  background: rgba(0, 0, 0, 0.17);
-  border: 1px solid rgba(0, 0, 0, 0.22);
-  font-size: 13.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  animation: rise 0.25s ease both;
-}
-
-#todos li input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 17px;
-  height: 17px;
-  margin: 0 11px 0 0;
-  vertical-align: middle;
-  border: 1.5px solid currentColor;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  opacity: 0.75;
-  cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.12s ease;
-}
-
-#todos li input[type="checkbox"]:hover {
-  transform: scale(1.14);
-  opacity: 1;
-}
-
-/* theme + text swatches */
-.styles-card {
+/* divider above completed rows */
+.done-label {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.style-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.style-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.group-label {
-  font-size: 10px;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 2px 0;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 
-.swatches {
+.done-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+/* task row — checkbox, single-line text, hover delete */
+.task-row {
   display: flex;
-  gap: 7px;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  animation: rise 0.25s ease both;
 }
 
-.swatch {
+.task-check {
   appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--text-dim);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
   cursor: pointer;
-  width: 21px;
-  height: 21px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 
-.swatch:hover {
-  transform: translateY(-2px) scale(1.12);
-  border-color: rgba(255, 255, 255, 0.6);
+.task-check:hover {
+  transform: scale(1.1);
+  border-color: var(--accent);
 }
 
-.swatch:active {
-  transform: scale(0.95);
+.task-check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.sw-rust { background: #963019; }
-.sw-olive { background: #49412c; }
-.sw-sky { background: #62bcfa; }
-.sw-brass { background: #aa863a; }
-.sw-rose { background: #ffb2ae; }
-.sw-teal { background: #20b2aa; }
+.task-check:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--accent-ink);
+  border-bottom: 2px solid var(--accent-ink);
+  transform: translateY(-1px) rotate(-45deg);
+}
 
-.sw-ink { background: #17181c; border-color: rgba(255, 255, 255, 0.35); }
-.sw-paper { background: #f4f3ef; }
-.sw-ash { background: #8f94a0; }
+.task-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-/* motivation button */
+/* completed rows — dimmed, struck through */
+.task-row.done .task-text {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: rgba(236, 235, 230, 0.4);
+}
+
+.task-row.done .task-check {
+  border-color: var(--text-faint);
+}
+
+/* per-row delete — appears on hover, always keyboard-focusable */
+.task-del {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.task-del svg {
+  width: 12px;
+  height: 12px;
+}
+
+.task-row:hover .task-del,
+.task-del:focus-visible {
+  opacity: 1;
+}
+
+.task-del:hover {
+  color: var(--danger);
+  background: rgba(229, 83, 75, 0.1);
+}
+
+/* motivate button — pinned footer of the view */
 #mot {
   appearance: none;
   cursor: pointer;

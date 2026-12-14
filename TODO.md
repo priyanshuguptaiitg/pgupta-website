@@ -4,8 +4,18 @@ Last updated: 2026-12-14 (single-container deployment: portfolio + BitPe live on
 
 ## Pending
 
-- [ ] **Push pending local commits** — the live site already serves this exact state;
-  the push syncs GitHub so future pushes auto-deploy.
+(none — portfolio + BitPe live, git auto-deploy verified)
+
+## Roadmap — next steps
+
+- [ ] **Audit all project pages live.** Check each `/projects/*` page is reachable and
+  rendering correctly; decide whether the public source zips (`bts/source-code.zip`,
+  `prohancer/Prohancer.zip`) should stay downloadable; keep `_template` out of public reach.
+- [ ] **Make bookshub work.** It is the only other PHP app (`index.php` + `uploads/`).
+  Inspect its DB/credentials/session needs, wire it up like BitPe (TiDB env vars, subpath
+  serving), and verify live.
+- [ ] **Showcase projects on the homepage.** Add/refresh project cards on the portfolio
+  front page (BitPe, bookshub, bts, prohancer) linking to their live URLs.
 
 ## Known quirks (no action needed)
 

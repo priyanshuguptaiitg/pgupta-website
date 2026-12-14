@@ -3,27 +3,285 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Productivity-Enhancer</title>
-  <link rel="stylesheet" href="1home.css" />
+  <title>Prohancer</title>
+  <link rel="stylesheet" href="css/popup.css" />
 </head>
 
-<body>
-  <h1>Let's enhance your productivity!</h1>
-  <div id="clockContainer">
-    <div id="hour"></div>
-    <div id="minute"></div>
-    <div id="second"></div>
+<body id="body">
+  <div class="shell">
+    <header class="topbar">
+      <span class="brand"><span class="brand-mark"></span>Prohancer</span>
+      <h1 class="page-title" id="title">Stay on track.</h1>
+      <p class="page-sub" id="date">Pick a tool and make the next hour count.</p>
+    </header>
+
+    <!-- ================= HOME ================= -->
+    <section class="view active" id="view-home">
+      <main class="content">
+        <section class="hero">
+          <div id="clockContainer" role="img" aria-label="Analog clock showing the current time">
+            <div class="ticks ticks-minor" aria-hidden="true"></div>
+            <div class="ticks ticks-major" aria-hidden="true"></div>
+            <span class="numeral num-12" aria-hidden="true">12</span>
+            <span class="numeral num-3" aria-hidden="true">3</span>
+            <span class="numeral num-6" aria-hidden="true">6</span>
+            <span class="numeral num-9" aria-hidden="true">9</span>
+            <div id="clock-hour"></div>
+            <div id="clock-minute"></div>
+            <div id="clock-second"></div>
+            <div class="cap" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="tool-grid">
+          <a class="tool-card" href="#timer" data-view="timer">
+            <span class="tool-head">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13.6" r="7.6" />
+                <path d="M12 10v3.6l2.6 1.8" />
+                <path d="M9.6 2.6h4.8" />
+              </svg>
+              <svg class="tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+            <strong>Timer</strong>
+            <span class="tool-desc">Countdown for deep work</span>
+          </a>
+          <a class="tool-card" href="#reminders" data-view="reminders">
+            <span class="tool-head">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 5 2.2 6.8 2.2 6.8H4s2.2-1.8 2.2-6.8" />
+                <path d="M10 19.6a2.3 2.3 0 0 0 4 0" />
+              </svg>
+              <svg class="tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+            <strong>Reminders</strong>
+            <span class="tool-desc">Notes that ping you</span>
+          </a>
+          <a class="tool-card" href="#tasks" data-view="tasks">
+            <span class="tool-head">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4.5" />
+                <path d="m8.6 12.3 2.3 2.3 4.6-4.9" />
+              </svg>
+              <svg class="tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+            <strong>Tasks</strong>
+            <span class="tool-desc">Your to-dos for the day</span>
+          </a>
+          <a class="tool-card" href="#blocker" data-view="blocker">
+            <span class="tool-head">
+              <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21.4s7.4-3.6 7.4-9.4V6L12 2.9 4.6 6v6c0 5.8 7.4 9.4 7.4 9.4z" />
+              </svg>
+              <svg class="tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+            <strong>Blocker</strong>
+            <span class="tool-desc">Keep distractions away</span>
+          </a>
+        </section>
+      </main>
+    </section>
+
+    <!-- ================= TIMER ================= -->
+    <section class="view" id="view-timer">
+      <main class="content">
+        <section class="card display-card">
+          <span class="display-label">Time remaining</span>
+          <input id="display" type="text" readonly placeholder="00:00:00" aria-label="Time remaining" />
+        </section>
+
+        <section class="card">
+          <span class="field-label">Set the time</span>
+          <div class="time-fields">
+            <label class="time-field">
+              <input id="hours" type="number" min="0" max="99" placeholder="00" aria-label="Hours" />
+              <span>hrs</span>
+            </label>
+            <label class="time-field">
+              <input id="minutes" type="number" min="0" max="59" placeholder="00" aria-label="Minutes" />
+              <span>min</span>
+            </label>
+            <label class="time-field">
+              <input id="seconds" type="number" min="0" max="59" placeholder="00" aria-label="Seconds" />
+              <span>sec</span>
+            </label>
+          </div>
+        </section>
+
+        <div class="controls">
+          <button id="start" class="btn-primary" type="button">Start</button>
+          <div class="controls-row">
+            <button id="pause" class="btn-soft" type="button">Pause</button>
+            <button id="resume" class="btn-soft" type="button">Resume</button>
+          </div>
+          <button id="reset" class="btn-ghost" type="button">Reset</button>
+        </div>
+
+        <p class="hint">A chime plays when the timer ends.</p>
+
+        <p id="countdown" hidden></p>
+        <span id="sound" hidden></span>
+      </main>
+    </section>
+
+    <!-- ================= REMINDERS ================= -->
+    <section class="view" id="view-reminders">
+      <main class="content">
+        <section class="card">
+          <span class="field-label">Set time and note</span>
+          <div class="time-row">
+            <input type="text" value="00" class="time-input" id="rem-hour" inputmode="numeric" maxlength="2"
+              aria-label="Hour" />
+            <span class="colon" aria-hidden="true">:</span>
+            <input type="text" value="00" class="time-input" id="rem-minutes" inputmode="numeric" maxlength="2"
+              aria-label="Minutes" />
+            <div class="meridiem">
+              <input type="radio" name="meridiem" id="rem-am" value="am" checked="checked" />
+              <label for="rem-am">AM</label>
+              <input type="radio" name="meridiem" id="rem-pm" value="pm" />
+              <label for="rem-pm">PM</label>
+            </div>
+          </div>
+          <textarea id="rem-note" rows="3" placeholder="What should we remind you about?"></textarea>
+          <div class="actions">
+            <button id="rem-create" class="btn-primary" type="button">Add reminder</button>
+            <button id="rem-clear" class="btn-ghost" type="button">Clear all</button>
+          </div>
+        </section>
+
+        <section class="saved-section">
+          <h2 class="section-label">Saved reminders</h2>
+          <div id="rem-saved"></div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ================= TASKS ================= -->
+    <section class="view" id="view-tasks">
+      <main class="content">
+        <section class="card add-card">
+          <div class="task-bar">
+            <input id="task" type="text" placeholder="Write your task here" aria-label="New task" />
+            <button id="add" class="btn-primary btn-add" type="button">Add</button>
+          </div>
+          <p class="hint hint-left">Tick a task when it's done — it plays a chime and leaves the list.</p>
+        </section>
+
+        <div class="todos" id="todos"></div>
+
+        <section class="card styles-card">
+          <div class="style-row">
+            <div class="style-group">
+              <span class="group-label">Theme</span>
+              <div class="swatches">
+                <button id="redd" class="swatch sw-rust" type="button" title="Rust" aria-label="Rust theme"></button>
+                <button id="greenn" class="swatch sw-olive" type="button" title="Olive"
+                  aria-label="Olive theme"></button>
+                <button id="bluee" class="swatch sw-sky" type="button" title="Sky" aria-label="Sky theme"></button>
+                <button id="yellow" class="swatch sw-brass" type="button" title="Brass"
+                  aria-label="Brass theme"></button>
+                <button id="pink" class="swatch sw-rose" type="button" title="Rose" aria-label="Rose theme"></button>
+                <button id="cyan" class="swatch sw-teal" type="button" title="Teal" aria-label="Teal theme"></button>
+              </div>
+            </div>
+            <div class="style-group">
+              <span class="group-label">Text</span>
+              <div class="swatches">
+                <button id="fcolor" class="swatch sw-ink" type="button" title="Black text"
+                  aria-label="Black text"></button>
+                <button id="wcolor" class="swatch sw-paper" type="button" title="White text"
+                  aria-label="White text"></button>
+                <button id="gcolor" class="swatch sw-ash" type="button" title="Grey text"
+                  aria-label="Grey text"></button>
+              </div>
+            </div>
+          </div>
+          <button id="mot" class="mot-btn" type="button">Motivate me</button>
+        </section>
+      </main>
+    </section>
+
+    <!-- ================= BLOCKER ================= -->
+    <section class="view" id="view-blocker">
+      <main class="content">
+        <section class="card">
+          <span class="field-label">Sites to block</span>
+          <textarea id="textarea" rows="7" spellcheck="false" aria-label="Sites to block"></textarea>
+          <p class="hint hint-left">One address per line, like youtube.com</p>
+          <div class="blocker-actions">
+            <label class="switch">
+              <input type="checkbox" id="checkbox" />
+              <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+              <span class="switch-text">Enable blocker</span>
+            </label>
+            <button id="save" class="btn-primary" type="button">Save</button>
+          </div>
+        </section>
+
+        <p class="footnote">Saved sites are blocked while the switch is on.</p>
+      </main>
+    </section>
+
+    <nav class="dock" aria-label="Tools">
+      <a href="#home" data-view="home" class="dock-link is-active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 10.4 12 3.2l8.5 7.2V19a2 2 0 0 1-2 2h-4.2v-5.6H9.7V21H5.5a2 2 0 0 1-2-2z" />
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="#timer" data-view="timer" class="dock-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13.6" r="7.6" />
+          <path d="M12 10v3.6l2.6 1.8" />
+          <path d="M9.6 2.6h4.8" />
+        </svg>
+        <span>Timer</span>
+      </a>
+      <a href="#reminders" data-view="reminders" class="dock-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 5 2.2 6.8 2.2 6.8H4s2.2-1.8 2.2-6.8" />
+          <path d="M10 19.6a2.3 2.3 0 0 0 4 0" />
+        </svg>
+        <span>Reminders</span>
+      </a>
+      <a href="#tasks" data-view="tasks" class="dock-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="4.5" />
+          <path d="m8.6 12.3 2.3 2.3 4.6-4.9" />
+        </svg>
+        <span>Tasks</span>
+      </a>
+      <a href="#blocker" data-view="blocker" class="dock-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21.4s7.4-3.6 7.4-9.4V6L12 2.9 4.6 6v6c0 5.8 7.4 9.4 7.4 9.4z" />
+        </svg>
+        <span>Blocker</span>
+      </a>
+    </nav>
   </div>
-  <div class="logo">
-    <a href="index.html"><img src="1home.png" /></a>
-    <a href="2stopwatch.html"><img src="2stopwatch.png" /></a>
-    <a href="3reminder.html"><img src="3reminder.png" /></a>
-    <a href="4tasks.html"><img src="4tasks.png" /></a>
-    <a href="5blocker.html"><img src="5blocker.png" /></a>
-  </div>
+  <script src="js/popup.js" defer></script>
 </body>
-<script src="1home.js"></script>
 
 </html>

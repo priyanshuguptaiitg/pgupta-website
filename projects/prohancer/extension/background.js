@@ -66,14 +66,14 @@ chrome.alarms.onAlarm.addListener(async function (alarm) {
   await setupOffscreenDocument();
   chrome.runtime.sendMessage({
     type: "play-audio",
-    file: "JUST DO IT.mp3",
+    file: "assets/JUST DO IT.mp3",
   });
 
   if (alarm.name.startsWith("remind")) {
     const note = alarm.name.split("|")[1] || "";
     chrome.notifications.create({
       type: "basic",
-      iconUrl: "96.png",
+      iconUrl: "icons/96.png",
       title: "Prohancer Reminder",
       message: note ? "Reminder: " + note : "ALARM NOTIFICATION",
     });

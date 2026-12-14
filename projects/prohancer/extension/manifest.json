@@ -3,35 +3,25 @@
   "name": "Prohancer : Productivity Enhancer",
   "version": "1.2.0",
   "description": "A productivity management tool for enchancement of one and all",
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "css": ["1home.css"],
-      "js": ["content.js"],
-      "all_frames": true,
-      "match_about_blank": true,
-      "run_at": "document_idle"
-    }
-  ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_icon": {
-      "16": "16.png",
-      "32": "32.png",
-      "96": "96.png",
-      "128": "128.png"
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "96": "icons/96.png",
+      "128": "icons/128.png"
     },
     "default_title": "Prohancer",
     "default_popup": "index.html"
   },
   "options_page": "index.html",
   "icons": {
-    "16": "16.png",
-    "32": "32.png",
-    "96": "96.png",
-    "128": "128.png"
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "96": "icons/96.png",
+    "128": "icons/128.png"
   },
   "permissions": ["storage", "tabs", "notifications", "alarms", "offscreen"]
 }

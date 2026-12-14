@@ -1,43 +1,47 @@
 # BTS — Bug Tracking System: source
 
 Everything from [github.com/priyanshuguptaiitg/bts](https://github.com/priyanshuguptaiitg/bts),
-brought here as the project's source of record. The repo's own grouping
-(`backend/`, `frontend/`, `deployment/`) was good and is kept as-is; the only
-removals were two `.DS_Store` files. This README documents what is actually
-inside — including what works and what doesn't — so nobody has to rediscover it.
+plus the work that made it actually run end-to-end (login, requests, frontend
+wiring — see "What works" below). The repo's own grouping (`backend/`,
+`frontend/`, `deployment/`) was kept; the only removals were two `.DS_Store`
+files.
 
 ## Layout
 
 | Group | Contents |
 | --- | --- |
-| `backend/` | Spring Boot 2.7 REST API (Java 11, Maven wrapper): 4 CRUD controllers (users, projects, bugs, comments), 9 JPA models/enums, 4 repository interfaces + 4 JdbcTemplate implementations. `./mvnw` runs without a local Maven install. |
-| `frontend/` | Angular 12.2 + Angular Material + Bootstrap UI shell: login, admin dashboard (manage users/projects/requests), project details with roles tables. Production build works. |
-| `deployment/` | `db.sql` + `schema.pdf` — **historical**: they document an older hand-written schema (db `bts_new_db`, `userid_pk`-style columns) that the running code no longer matches. The app creates its actual schema itself (Hibernate `ddl-auto=update`). Treat these as design docs, not setup steps. |
+| `backend/` | Spring Boot 2.7 REST API (Java 11, Maven wrapper): CRUD controllers for users, projects, bugs, comments and requests, a login endpoint, JPA models, JdbcTemplate repositories, demo seed data (`src/main/resources/data.sql`). |
+| `frontend/` | Angular 12.2 + Material app, wired to the backend through a service layer: login, admin dashboard (manage users/projects/requests), project list with bug threads and comments, forgot-password/contact-us request forms. |
+| `deployment/` | `db.sql` + `schema.pdf` — **historical**: they document an older hand-written schema (db `bts_new_db`, `userid_pk`-style columns) that the running code no longer matches. The app creates its schema itself (Hibernate `ddl-auto=update`) and seeds demo data on startup. Treat these as design docs, not setup steps. |
 
-## Honest state of the code
+## What works (verified end-to-end)
 
-Verified by running it locally (see below). The project is a working REST
-backend plus a disconnected UI shell:
+The original repo was two disconnected halves — a REST backend and a UI
+shell that never called it. As of this integration the app **works**:
 
-- **Works:** all four CRUD endpoint families (user / project / bug / comment)
-  round-trip against MySQL. Hibernate generates the schema on startup, so the
-  backend needs only an empty database.
-- **Stubbed (empty classes, never implemented):** all 8 services
-  (`AuthService`, `BugService`, …), `AuthController`, `RequestController`,
-  `RequestRepository`(+`Impl`), `SecurityConfig`, `MailService`,
-  `MailContentBuilder`. There is no authentication, no request handling, no mail.
-- **The frontend never calls the backend.** There is no `HttpClientModule`, no
-  HTTP request anywhere in `src/app` — the login form validates an email and
-  nothing else. UI and API are two disconnected halves.
-- **Known bugs (found during verification, kept as-is):**
-  `PUT /bug/update/{id}` returns 500 — `BugRepositoryImpl.updateBug()` passes the
-  raw `State` enum object into the SQL instead of `getState().getValue()` (the
-  INSERT does it correctly). Bug/comment GET responses have `null` `project`/
-  `user` fields (flat `BeanPropertyRowMapper` mapping doesn't hydrate relations).
-  Deleting a row still referenced by another table 500s — the FK is correctly
-  RESTRICT, the endpoint just doesn't handle it.
-- `db.sql` seeds a demo user with a plaintext password (`hello`) against the
-  stale manual schema; it's demo data, already public in the GitHub repo.
+- **Login:** `POST /user/login` checks email + password against the users
+  table; the Angular login form stores the logged-in user and routes to the
+  admin dashboard (redirects back when not logged in).
+- **Admin dashboard:** manage users (list / add / delete), manage projects
+  (list / create / delete), and requests (list / delete, with requester
+  names).
+- **Bug lifecycle:** projects page → project details with its bugs; raise a
+  bug, comment on it, change its state (raised → active → resolved → closed).
+- **Requests:** forgot-password and contact-us forms create real requests
+  that appear in the admin's requests table.
+- **Bug fix:** the original `PUT /bug/update/{id}` crashed (it passed the
+  raw `State` enum into the SQL); fixed to pass `state.getValue()` like the
+  INSERT does.
+
+**Demo logins (seeded automatically on startup):**
+`admin@bts.dev` / `admin123` (Admin) · `manager@bts.dev` / `manager123`
+(Manager) · `employee@bts.dev` / `employee123` (Employee).
+
+**Still honest about what it is not:** there is no real security — passwords
+are plaintext, `SecurityConfig` and the mail services remain empty stubs,
+auth is a single login check with no tokens or sessions, and
+`db.sql`'s own seed rows (removed from this copy's startup path) used a
+plaintext demo password. This is a demo-grade app, presented as one.
 
 ## Run it locally
 
@@ -50,7 +54,7 @@ with an env var rather than editing the file):
 mysql -u root -p -e 'CREATE DATABASE IF NOT EXISTS bts_db;'
 cd backend
 SPRING_DATASOURCE_PASSWORD=<your-password> ./mvnw spring-boot:run
-# API on http://localhost:8080 — schema is created automatically
+# API on http://localhost:8080 — schema + demo data created automatically
 ```
 
 Frontend (needs Node/npm; Angular 12):
@@ -58,22 +62,30 @@ Frontend (needs Node/npm; Angular 12):
 ```bash
 cd frontend
 npm install
-npx ng build        # production build → dist/
-npx ng serve        # dev server → http://localhost:4200
+npx ng serve            # dev server → http://localhost:4200, log in there
+# production build (Node 17+ needs the OpenSSL legacy flag):
+NODE_OPTIONS=--openssl-legacy-provider npx ng build
 ```
+
+Corporate-network note: behind the Zscaler proxy, `./mvnw` needs
+`MAVEN_OPTS='-Djavax.net.ssl.trustStoreType=KeychainStore'` so Java trusts
+the proxy's TLS interception CA.
 
 ## Verification (2026-12-15, this machine)
 
-- Angular 12 production build: **OK** — 824 kB initial bundle, clean compile
-  (Node 25, npm 11; only a benign bundle-budget warning).
-- Spring Boot 2.7.6 on JDK 17 + local MySQL: **started** (1.9 s), schema
-  auto-created (6 tables: `users`, `project`, `bug`, `comments`, `roles`,
-  `requests` — snake_case columns, matching the JDBC SQL exactly).
-- API round-trips: `POST /user/addUser` 201 → `GET /user/AllUsers` 200;
-  `POST /project/createProject` 201; `POST /bug/raiseBug` 201 → `GET /bug/1`
-  200 → `PUT` 500 (bug above) → `POST /comment/addComment` 201 →
-  `GET /comment/bug/1` 200 → `DELETE /comment/delete/1` 200 →
-  `DELETE /bug/delete/1` 200 → `GET /bug/AllBugs` 204.
-- Corporate-network note: behind the Zscaler proxy, `./mvnw` needs
-  `MAVEN_OPTS='-Djavax.net.ssl.trustStoreType=KeychainStore'` so Java trusts
-  the proxy's TLS interception CA.
+- Angular 12 production build: **OK** — 915 kB initial bundle (AOT, strict
+  templates; Node 25 + the OpenSSL legacy flag).
+- Spring Boot 2.7.6 on JDK 17 + local MySQL: **started** (1.5–3.5 s), schema
+  auto-created, demo data seeded (idempotent `INSERT IGNORE`).
+- API round-trips: login 200/401 (wrong password rejected, password not
+  echoed); users 201/200; projects 201/200; bugs 201/200/204 + update 200
+  (the fixed endpoint) + delete 200 (FK-clean); comments 201/200; requests
+  create 201 / list 200 with requester names / delete 200.
+- Frontend wiring verified in the production bundle (login, requests and
+  `bts-user` storage all present) and the service layer's URL contract
+  checked against the live API.
+- Known limitations kept as-is: bug/comment GET responses have `null`
+  `project`/`user` objects (flat `BeanPropertyRowMapper` mapping — the UI
+  joins client-side where needed); deleting a row still referenced by
+  another table 500s (FK RESTRICT is correct, the endpoint just doesn't
+  handle it gracefully).

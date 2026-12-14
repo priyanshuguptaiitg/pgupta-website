@@ -67,7 +67,7 @@ public class BugRepositoryImpl implements BugRepository {
     @Override
     public int updateBug(Bug bug) {
         return jdbcTemplate.update("UPDATE bug SET title=?,priority=?,deadline=?,state=? WHERE bug_id=?",
-                new Object[]{bug.getTitle(),bug.getPriority(),bug.getDeadline(),bug.getState(),bug.getBugId()});
+                new Object[]{bug.getTitle(),bug.getPriority(),bug.getDeadline(),bug.getState().getValue(),bug.getBugId()});
     }
 
     @Override

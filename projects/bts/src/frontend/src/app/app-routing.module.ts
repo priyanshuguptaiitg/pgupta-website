@@ -9,6 +9,8 @@ import { AdminComponent } from './admin/admin.component';
 import { RequestsComponent } from './admin/dashboard/requests/requests.component';
 import { ManageUsersComponent } from './admin/dashboard/manage-users/manage-users.component';
 import { ManageProjectsComponent } from './admin/dashboard/manage-projects/manage-projects.component';
+import { ProjectsComponent } from './projects/projects.component';
+import { ProjectDetailsComponent } from './projects/project-details/project-details.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/home/login', pathMatch:'full'},
@@ -18,12 +20,15 @@ const routes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'forgot-password', component: ForgotPasswordComponent }
   ] },
-  { path: 'admin:id', component: AdminComponent, children: [
+  { path: 'projects', component: ProjectsComponent },
+  { path: 'projects/:id', component: ProjectDetailsComponent },
+  { path: 'admin/:id', component: AdminComponent, children: [
+    { path: '', redirectTo: 'requests', pathMatch: 'full' },
     { path: 'requests', component: RequestsComponent },
     { path: 'manage-users', component: ManageUsersComponent },
     { path: 'manage-projects', component: ManageProjectsComponent },
   ] },
-  
+
 ];
 
 @NgModule({

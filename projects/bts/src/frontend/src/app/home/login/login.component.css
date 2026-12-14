@@ -9,3 +9,9 @@ mat-form-field {
 .login-btn {
     margin-top: 5px;
 }
+
+.error {
+    color: #b00020;
+    font-size: 0.9rem;
+    margin: 6px 0;
+}

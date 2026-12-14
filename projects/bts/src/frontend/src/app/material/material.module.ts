@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
 
 const materials = [
   MatToolbarModule,
@@ -17,7 +18,8 @@ const materials = [
   MatInputModule,
   MatIconModule,
   MatCardModule,
-  MatSelectModule
+  MatSelectModule,
+  MatTableModule
 ]
 
 @NgModule({

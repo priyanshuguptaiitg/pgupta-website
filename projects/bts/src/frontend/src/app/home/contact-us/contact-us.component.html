@@ -4,6 +4,7 @@
     <mat-card-subtitle>Enter the issue you are facing</mat-card-subtitle>
   </mat-card-header>
   <mat-card-content>
+    <form (ngSubmit)="onSubmit()" autocomplete="off">
       <mat-form-field>
         <mat-label>Enter your email</mat-label>
         <input
@@ -17,7 +18,7 @@
       </mat-form-field>
       <mat-form-field >
         <mat-label>Issue type</mat-label>
-        <mat-select required>
+        <mat-select [formControl]="issueType" required>
           <mat-option value="one">Forgot password</mat-option>
           <mat-option value="two">Server down</mat-option>
           <mat-option value="three">Others</mat-option>
@@ -25,8 +26,13 @@
       </mat-form-field>
       <mat-form-field >
         <mat-label>Describe your issue here</mat-label>
-        <textarea matInput></textarea>
+        <textarea matInput [formControl]="description"></textarea>
       </mat-form-field>
-    <button type="submit" mat-raised-button color="primary">Submit</button>
+      <p class="message" *ngIf="message">{{ message }}</p>
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <button type="submit" mat-raised-button color="primary" [disabled]="sending">
+        {{ sending ? 'Sending…' : 'Submit' }}
+      </button>
+    </form>
   </mat-card-content>
 </mat-card>

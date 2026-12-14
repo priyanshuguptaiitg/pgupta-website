@@ -1,0 +1,24 @@
+.form-card {
+    margin-bottom: 1.5rem;
+}
+
+.add-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.add-form mat-form-field {
+    flex: 1 1 200px;
+}
+
+.message {
+    color: #1b5e20;
+    margin: 0.5rem 0 0;
+}
+
+.error {
+    color: #b00020;
+    margin: 0.5rem 0 0;
+}

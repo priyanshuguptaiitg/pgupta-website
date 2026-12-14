@@ -1,1 +1,33 @@
-<p>manage-projects works!</p>
+<h2>Manage Projects</h2>
+
+<mat-card class="form-card">
+  <mat-card-content>
+    <form (ngSubmit)="onCreate()" class="add-form" autocomplete="off">
+      <mat-form-field>
+        <mat-label>Project name</mat-label>
+        <input matInput [formControl]="name" required />
+        <mat-error *ngIf="name.invalid">You must enter a value</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Description</mat-label>
+        <input matInput [formControl]="description" required />
+        <mat-error *ngIf="description.invalid">You must enter a value</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Start date</mat-label>
+        <input matInput type="date" [formControl]="startDate" />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+        {{ saving ? 'Creating…' : 'Create Project' }}
+      </button>
+    </form>
+
+    <p class="message" *ngIf="message">{{ message }}</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  </mat-card-content>
+</mat-card>
+
+<app-project-table></app-project-table>

@@ -30,4 +30,8 @@ public class Request {
     private RequestType requestType;
 
     private LocalTime requestTime = LocalTime.now();
+
+    /** Populated by the JOIN in RequestRepositoryImpl.findAllRequests(); not persisted. */
+    @Transient
+    private String requesterName;
 }

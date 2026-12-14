@@ -5,3 +5,11 @@
 mat-form-field {
     display: block;
 }
+
+.message {
+    color: #1b5e20;
+}
+
+.error {
+    color: #b00020;
+}

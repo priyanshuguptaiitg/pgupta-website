@@ -1,0 +1,14 @@
+.full-width {
+    width: 100%;
+}
+
+.state {
+    padding: 1rem 0;
+    color: #666;
+    font-style: italic;
+}
+
+.error {
+    color: #b00020;
+    padding: 0.5rem 0;
+}

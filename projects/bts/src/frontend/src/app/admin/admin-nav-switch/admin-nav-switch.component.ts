@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-admin-nav-switch',
@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./admin-nav-switch.component.css']
 })
 export class AdminNavSwitchComponent implements OnInit {
+  @Input() userId = 0;
 
   constructor() { }
 

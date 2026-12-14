@@ -9,6 +9,8 @@ public interface UserRepository {
     public List<User> showAllUsers();
     public User findUserById(Long userId);
 
+    public User findByEmail(String email);
+
     public int updateUser(User user);
 
     public int deleteUserById(Long userId);

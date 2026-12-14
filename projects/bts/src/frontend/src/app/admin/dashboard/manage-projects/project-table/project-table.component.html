@@ -1,1 +1,44 @@
-<p>project-table works!</p>
+<div *ngIf="loading" class="state">Loading projects…</div>
+
+<p class="error" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
+
+<div *ngIf="!loading && !errorMessage && projects.length === 0" class="state">
+  No projects yet
+</div>
+
+<table
+  mat-table
+  [dataSource]="projects"
+  class="full-width mat-elevation-z1"
+  *ngIf="!loading && projects.length > 0"
+>
+  <ng-container matColumnDef="projectId">
+    <th mat-header-cell *matHeaderCellDef>ID</th>
+    <td mat-cell *matCellDef="let project">{{ project.projectId }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="projectName">
+    <th mat-header-cell *matHeaderCellDef>Name</th>
+    <td mat-cell *matCellDef="let project">{{ project.projectName }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="description">
+    <th mat-header-cell *matHeaderCellDef>Description</th>
+    <td mat-cell *matCellDef="let project">{{ project.description }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="startDate">
+    <th mat-header-cell *matHeaderCellDef>Start date</th>
+    <td mat-cell *matCellDef="let project">{{ project.startDate | date:'mediumDate' }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef>Actions</th>
+    <td mat-cell *matCellDef="let project">
+      <button mat-button color="warn" (click)="delete(project)">Delete</button>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>

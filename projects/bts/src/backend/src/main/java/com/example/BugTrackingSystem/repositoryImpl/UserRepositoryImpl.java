@@ -43,6 +43,20 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public User findByEmail(String email)
+    {
+        try{
+            List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE email=?", BeanPropertyRowMapper.newInstance(User.class), email);
+            return users.isEmpty() ? null : users.get(0);
+        }
+        catch (Exception e)
+        {
+            System.out.println(e);
+            return null;
+        }
+    }
+
+    @Override
     public int updateUser(User user)
     {
         try{

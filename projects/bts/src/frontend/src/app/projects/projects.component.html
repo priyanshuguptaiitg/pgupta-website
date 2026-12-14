@@ -1,1 +1,25 @@
-<p>projects works!</p>
+<div class="projects-page">
+  <h2>Projects</h2>
+
+  <div *ngIf="loading" class="state">Loading projects…</div>
+
+  <p class="error" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
+
+  <div *ngIf="!loading && !errorMessage && projects.length === 0" class="state">
+    No projects yet
+  </div>
+
+  <div class="card-grid" *ngIf="!loading && projects.length > 0">
+    <mat-card
+      class="project-card"
+      *ngFor="let project of projects"
+      (click)="open(project)"
+    >
+      <mat-card-title>{{ project.projectName }}</mat-card-title>
+      <mat-card-content>
+        <p>{{ project.description }}</p>
+        <p class="muted">Started {{ project.startDate | date:'mediumDate' }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

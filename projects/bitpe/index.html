@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitPe — Bitcoin E-Wallet | Priyanshu Gupta</title>
+  <meta name="description" content="BitPe is a PHP + MySQL bitcoin e-wallet web application: wallet dashboard, live Chart.js price charts, user-to-user transfers, transaction history, a shopping module, and an admin dashboard.">
+  <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+
+  <!-- Fonts (same as main site) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Design tokens — mirrors the main site's stylesheet */
+    :root {
+      --navy: #1e3a8a;
+      --navy-light: #3b82f6;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --orange: #ea580c;
+      --orange-light: #f97316;
+      --white: #ffffff;
+      --g50: #f8fafc;
+      --g100: #f1f5f9;
+      --g200: #e2e8f0;
+      --g300: #cbd5e1;
+      --g400: #94a3b8;
+      --g500: #64748b;
+      --g600: #475569;
+      --g700: #334155;
+      --g800: #1e293b;
+      --g900: #0f172a;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+      --grad: linear-gradient(135deg, var(--navy) 0%, var(--emerald) 100%);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font);
+      color: var(--g800);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- Top bar ---- */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--g200);
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+    }
+    .topbar-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--emerald); font-weight: 600; font-size: .9rem;
+      text-decoration: none; padding: 8px 16px;
+      border: 2px solid var(--emerald); border-radius: .5rem;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .back-link:hover {
+      background: var(--emerald); color: var(--white);
+      transform: translateY(-2px); box-shadow: var(--shadow-lg);
+    }
+    .brand-link {
+      color: var(--navy); font-weight: 700; font-size: .92rem;
+      text-decoration: none; letter-spacing: -.01em;
+      transition: color 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .brand-link:hover { color: var(--emerald); }
+    .brand-link span { color: var(--g400); font-weight: 400; }
+
+    /* ---- Hero ---- */
+    .hero {
+      background-color: var(--g50);
+      background-image: radial-gradient(circle, rgb(148 163 184 / .35) 1px, transparent 1px);
+      background-size: 26px 26px;
+      padding: 88px 0 72px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .14em;
+      color: var(--emerald);
+      background: var(--white); border: 1px solid var(--g200);
+      padding: 7px 15px; border-radius: 999px;
+      box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05);
+      margin-bottom: 28px;
+    }
+    .eyebrow::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald-light);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+    .app-tile {
+      width: 96px; height: 96px; margin: 0 auto 30px;
+      border-radius: 26px; padding: 3px;
+      background: var(--grad);
+      box-shadow: var(--shadow-xl);
+      animation: bob 6s ease-in-out infinite;
+    }
+    .app-tile-inner {
+      width: 100%; height: 100%; border-radius: 23px;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 46px; line-height: 1;
+      color: var(--navy); font-weight: 800;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hero h1 {
+      font-size: clamp(3.1rem, 7vw, 4.6rem);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .tagline {
+      font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+      font-weight: 600; color: var(--g700); margin-bottom: 22px;
+    }
+    .lede {
+      max-width: 690px; margin: 0 auto 30px;
+      color: var(--g600); font-size: 1.03rem; line-height: 1.75;
+    }
+    .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      font-family: var(--mono); font-size: .78rem; font-weight: 600;
+      color: var(--navy); background: var(--white);
+      border: 1px solid var(--g200); border-radius: 999px;
+      padding: 7px 15px;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .chip:hover {
+      border-color: var(--emerald); color: var(--emerald);
+      transform: translateY(-2px); box-shadow: var(--shadow-lg);
+    }
+
+    /* ---- Banner image ---- */
+    .shot {
+      max-width: 980px; margin: 60px auto 0;
+      background: var(--white); border: 2px solid var(--g100);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      transition: transform 500ms cubic-bezier(.175, .885, .32, 1.275),
+                  box-shadow 500ms cubic-bezier(.175, .885, .32, 1.275);
+      position: relative;
+    }
+    .shot::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--emerald) 50%, var(--orange) 100%);
+      z-index: 2;
+    }
+    .shot:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -12px rgb(30 58 138 / .25); }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption {
+      font-family: var(--mono); font-size: .76rem; color: var(--g500);
+      background: var(--g50); border-top: 1px solid var(--g100);
+      padding: 13px 20px; text-align: left;
+    }
+
+    /* ---- Sections ---- */
+    .section { padding: 92px 0; }
+    .section-title {
+      font-size: clamp(1.75rem, 3.6vw, 2.25rem); font-weight: 700;
+      color: var(--navy); text-align: center; margin-bottom: 14px;
+      letter-spacing: -.02em;
+    }
+    .section-sub {
+      font-size: 1.08rem; font-weight: 500; color: var(--g600);
+      text-align: center; max-width: 560px;
+      margin: 0 auto 52px; line-height: 1.7;
+    }
+
+    /* ---- Feature grid ---- */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 20px;
+    }
+    .feature {
+      background: linear-gradient(135deg, var(--g50) 0%, var(--white) 100%);
+      border: 2px solid var(--g100); border-radius: 14px;
+      padding: 26px 24px; position: relative; overflow: hidden;
+      transition: all 300ms cubic-bezier(.4, 0, .2, 1);
+    }
+    .feature::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--grad);
+    }
+    .feature:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--emerald);
+    }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 13px;
+      background: linear-gradient(135deg, rgb(30 58 138 / .09) 0%, rgb(5 150 105 / .09) 100%);
+      border: 1px solid var(--g100);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.45rem; margin-bottom: 14px;
+      transition: transform 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .feature:hover .feature-icon { transform: scale(1.12) rotate(-5deg); }
+    .feature h3 {
+      font-size: 1rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 7px; letter-spacing: -.01em;
+    }
+    .feature p { font-size: .9rem; color: var(--g600); line-height: 1.65; }
+
+    /* ---- Full-width imagery bands ---- */
+    .band {
+      position: relative; text-align: center;
+      padding: 108px 0; color: var(--white);
+      background:
+        linear-gradient(135deg, rgb(15 23 42 / .88) 0%, rgb(30 58 138 / .82) 100%),
+        url('images/bank.jpg') center / cover no-repeat;
+    }
+    .band.cta {
+      background:
+        linear-gradient(135deg, rgb(5 150 105 / .9) 0%, rgb(30 58 138 / .94) 100%),
+        url('images/bg.jpg') center / cover no-repeat;
+    }
+    .band-label {
+      font-family: var(--mono); font-size: .74rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .16em;
+      color: rgb(255 255 255 / .7); margin-bottom: 18px;
+    }
+    .band h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800;
+      letter-spacing: -.02em; margin-bottom: 18px;
+    }
+    .band p {
+      max-width: 620px; margin: 0 auto 34px;
+      color: rgb(255 255 255 / .78); font-size: 1.02rem; line-height: 1.75;
+    }
+    .band-btn {
+      display: inline-block; background: var(--white); color: var(--navy);
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 14px 30px; border-radius: 12px;
+      transition: all 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .band-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 30px -8px rgb(0 0 0 / .4);
+    }
+
+    /* ---- Source-note card ---- */
+    .note-section { background: var(--g50); }
+    .note-card {
+      background: var(--white); border: 2px solid var(--g100);
+      border-radius: 16px; box-shadow: var(--shadow-lg);
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px;
+      padding: 40px; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .note-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
+    }
+    .note-card h3 {
+      font-size: 1.35rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 14px; letter-spacing: -.01em;
+    }
+    .note-card p { color: var(--g600); font-size: .98rem; line-height: 1.75; }
+    .note-card p + p { margin-top: 12px; }
+    .tree {
+      background: var(--g900); border-radius: 12px;
+      padding: 22px 24px; overflow-x: auto;
+      font-family: var(--mono); font-size: .78rem; line-height: 1.85;
+      color: var(--g400); white-space: pre;
+      box-shadow: inset 0 2px 8px rgb(0 0 0 / .35);
+    }
+    .tree b { color: var(--g200); font-weight: 500; }
+    .tree i { color: var(--emerald-light); font-style: normal; }
+
+    /* ---- Footer ---- */
+    .footer {
+      border-top: 1px solid var(--g100); padding: 38px 0;
+      text-align: center; font-size: .86rem; color: var(--g500);
+    }
+    .footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    .footer a:hover { color: var(--emerald); }
+
+    /* ---- Entrance animation ---- */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(26px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rise { animation: rise .8s cubic-bezier(.25, .46, .45, .94) both; }
+    .d1 { animation-delay: .05s; } .d2 { animation-delay: .16s; }
+    .d3 { animation-delay: .27s; } .d4 { animation-delay: .38s; }
+    .d5 { animation-delay: .49s; } .d6 { animation-delay: .6s; }
+
+    html.js .reveal {
+      opacity: 0; transform: translateY(26px);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.25, .46, .45, .94);
+      transition-delay: var(--d, 0s);
+    }
+    html.js .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      html.js .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ---- Responsive ---- */
+    @media (min-width: 769px) {
+      .band { background-attachment: fixed, fixed; }
+    }
+    @media (max-width: 860px) {
+      .note-card { grid-template-columns: 1fr; gap: 26px; padding: 32px 26px; }
+    }
+    @media (max-width: 768px) {
+      .hero { padding: 64px 0 56px; }
+      .app-tile { width: 80px; height: 80px; border-radius: 21px; }
+      .app-tile-inner { border-radius: 18px; font-size: 38px; }
+      .shot { margin-top: 44px; }
+      .section { padding: 68px 0; }
+      .band { padding: 84px 0; }
+      .section-sub { margin-bottom: 40px; }
+    }
+    @media (max-width: 480px) {
+      .feature { padding: 22px 20px; }
+      .note-card { padding: 26px 20px; }
+      .back-link { font-size: .84rem; padding: 7px 13px; }
+    }
+  </style>
+</head>
+<body>
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="back-link" href="../../index.html#projects">← Back to Portfolio</a>
+      <a class="brand-link" href="../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow rise d1">PHP + MySQL · Source-code showcase</span>
+      <div class="app-tile rise d2"><div class="app-tile-inner">₿</div></div>
+      <h1 class="rise d3">BitPe</h1>
+      <p class="tagline rise d3">Bitcoin e-wallet web application</p>
+      <p class="lede rise d4">
+        BitPe is a bitcoin e-wallet built with PHP and MySQL. Users hold bitcoin,
+        follow live price charts, send money to each other, and shop with bitcoin —
+        while an admin area handles users and approvals.
+      </p>
+      <ul class="chips rise d5" style="list-style: none;">
+        <li class="chip">PHP</li>
+        <li class="chip">MySQL</li>
+        <li class="chip">Chart.js</li>
+        <li class="chip">Bootstrap</li>
+      </ul>
+
+      <figure class="shot rise d6">
+        <img src="images/banner.jpg" alt="BitPe project banner artwork">
+        <figcaption>images/banner.jpg — project artwork from the BitPe asset library</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <h2 class="section-title reveal">What's inside</h2>
+      <p class="section-sub reveal" style="--d:.08s;">
+        Eight pieces of working application, from the signup screen to the admin desk.
+      </p>
+      <div class="feature-grid">
+        <article class="feature reveal" style="--d:.05s;">
+          <div class="feature-icon">🔐</div>
+          <h3>Registration &amp; login</h3>
+          <p>Account signup and sign-in, with password hashing and PHP sessions handled in core.php.</p>
+        </article>
+        <article class="feature reveal" style="--d:.1s;">
+          <div class="feature-icon">📊</div>
+          <h3>Wallet dashboard</h3>
+          <p>After sign-in, the welcome screen shows balances and account activity at a glance.</p>
+        </article>
+        <article class="feature reveal" style="--d:.15s;">
+          <div class="feature-icon">📈</div>
+          <h3>Live price charts</h3>
+          <p>Cryptocurrency prices plotted live with Chart.js on the crypto page.</p>
+        </article>
+        <article class="feature reveal" style="--d:.2s;">
+          <div class="feature-icon">💸</div>
+          <h3>User-to-user transfers</h3>
+          <p>Send bitcoin from one BitPe account to another through the transfer screen.</p>
+        </article>
+        <article class="feature reveal" style="--d:.05s;">
+          <div class="feature-icon">🧾</div>
+          <h3>Transaction history</h3>
+          <p>Every transfer and purchase is recorded and listed per account.</p>
+        </article>
+        <article class="feature reveal" style="--d:.1s;">
+          <div class="feature-icon">🛒</div>
+          <h3>Shopping module</h3>
+          <p>A product catalog priced in bitcoin — phones, watches, bikes, and art.</p>
+        </article>
+        <article class="feature reveal" style="--d:.15s;">
+          <div class="feature-icon">🛡️</div>
+          <h3>Admin dashboard</h3>
+          <p>Manage users, open individual account details, and approve recharge requests.</p>
+        </article>
+        <article class="feature reveal" style="--d:.2s;">
+          <div class="feature-icon">💱</div>
+          <h3>Exchange-rate updates</h3>
+          <p>A dedicated updater keeps the app's exchange rates current.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Imagery band: security -->
+  <aside class="band">
+    <div class="container">
+      <p class="band-label reveal">from the app's own footer</p>
+      <h2 class="reveal" style="--d:.08s;">"Bank-grade encryption"</h2>
+      <p class="reveal" style="--d:.16s;">
+        BitPe's tagline for its security posture. Passwords are hashed and verified in
+        core.php, PHP sessions gate the app's pages, and every account and transaction
+        is persisted in MySQL.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Source note -->
+  <section class="section note-section" id="source">
+    <div class="container">
+      <div class="note-card reveal">
+        <div>
+          <h3>A source-code showcase</h3>
+          <p>
+            This page presents the project, but the application itself doesn't run on
+            this static site. The complete PHP source lives in this repository — in
+            this very folder — alongside the pages you're reading now.
+          </p>
+          <p>
+            To run it yourself you'll need <strong>PHP with MySQL</strong>: import
+            <strong>database.sql</strong> for the schema and seed data, then serve the
+            folder with PHP.
+          </p>
+        </div>
+        <div class="tree" role="img" aria-label="Repository layout: php folder with application pages, api.php, core.php, database.sql, and images folder."><b>projects/bitpe/</b>
+├── <b>php/</b>          <i>application pages — wallet,</i>
+│                 <i>charts, transfers, shopping, admin</i>
+├── <b>api.php</b>      <i>API endpoints</i>
+├── <b>core.php</b>     <i>sessions, password hashing,</i>
+│                 <i>shared app logic</i>
+├── <b>database.sql</b>  <i>schema and seed data</i>
+└── <b>images/</b>      <i>artwork and icons</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA band -->
+  <section class="band cta">
+    <div class="container">
+      <h2 class="reveal">Explore more projects</h2>
+      <p class="reveal" style="--d:.08s;">
+        Head back to the portfolio to see the rest of the collection.
+      </p>
+      <a class="band-btn reveal" style="--d:.16s;" href="../../index.html#projects">← Back to Portfolio</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      BitPe — a PHP + MySQL project by <a href="../../index.html">Priyanshu Gupta</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-reveal (mirrors the main site's .animate-in behavior)
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      var els = document.querySelectorAll('.reveal');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

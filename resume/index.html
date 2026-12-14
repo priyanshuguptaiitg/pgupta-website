@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional resume - optimized for all devices">
+  <meta name="theme-color" content="#667eea">
+  <title>Resume</title>
+  <link rel="preload" href="resume.pdf" as="document">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: hidden;
+    }
+
+    .pdf-container {
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+    }
+
+    .pdf-embed {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      background: white;
+    }
+
+    .fallback {
+      display: none;
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .fallback h1 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .fallback p {
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .download-btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .download-btn:hover {
+      background: #5a67d8;
+      transform: translateY(-1px);
+    }
+
+    .download-btn:focus {
+      outline: 2px solid #ffd700;
+      outline-offset: 2px;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      .pdf-container {
+        padding: 5px;
+      }
+      
+      .pdf-embed, .fallback {
+        border-radius: 4px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .pdf-container {
+        padding: 0;
+        background: white;
+      }
+      
+      .pdf-embed, .fallback {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      
+      html, body {
+        background: white;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      .pdf-container {
+        padding: 0;
+        background: white;
+      }
+      
+      .pdf-embed {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      
+      html, body {
+        background: white;
+      }
+    }
+
+    /* Reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pdf-container">
+    <embed 
+      src="resume.pdf" 
+      type="application/pdf" 
+      class="pdf-embed"
+      aria-label="Resume PDF document"
+      title="Resume"
+    >
+    
+    <div class="fallback" id="fallback">
+      <h1>Resume Preview</h1>
+      <p>Your browser doesn't support embedded PDFs, but you can still access the resume.</p>
+      <a href="resume.pdf" class="download-btn" download="resume.pdf" target="_blank">
+        📄 View Resume
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Simple fallback detection
+    document.addEventListener('DOMContentLoaded', function() {
+      const embed = document.querySelector('.pdf-embed');
+      const fallback = document.getElementById('fallback');
+      
+      // Check if PDF loaded after a reasonable delay
+      setTimeout(() => {
+        try {
+          // If embed has no content or plugins aren't supported, show fallback
+          if (!embed.contentDocument && navigator.mimeTypes['application/pdf']?.enabledPlugin == null) {
+            embed.style.display = 'none';
+            fallback.style.display = 'block';
+          }
+        } catch (e) {
+          // If we can't check, assume it's working (most browsers support PDFs now)
+        }
+      }, 1000);
+
+      // Handle offline state
+      if (!navigator.onLine) {
+        embed.style.display = 'none';
+        fallback.style.display = 'block';
+        fallback.querySelector('p').textContent = 'You appear to be offline. Please check your connection.';
+      }
+    });
+
+    // Handle orientation changes on mobile
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => window.scrollTo(0, 0), 100);
+    });
+  </script>
+</body>
+</html>

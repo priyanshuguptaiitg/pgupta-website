@@ -1,0 +1,11 @@
+/**
+ * BitPe - modern-style.css
+ *
+ * Compatibility stylesheet referenced by legacy pages:
+ *   php/register.php
+ *
+ * It intentionally contains no rules of its own; it pulls in the application's
+ * real stylesheet so those pages render with the standard BitPe styling.
+ */
+
+@import url("../assets/style.css");

@@ -1,0 +1,11 @@
+:{$PORT:80} {
+	root * /app
+	encode zstd gzip
+
+	# Document root is the repo root, so keep source/metadata out of HTTP reach.
+	# (.dockerignore already removes these from the image; this is belt and braces.)
+	@blocked path /.git/* /.env *.sql *.md
+	respond @blocked 404
+
+	php_server
+}

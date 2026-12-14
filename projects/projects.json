@@ -1,0 +1,47 @@
+[
+  {
+    "id": 0,
+    "icon": "🐛",
+    "title": "BTS - Bug Tracking System",
+    "description": "Enterprise-grade bug tracking system enhancing QA-developer collaboration with advanced workflow management and real-time tracking capabilities.",
+    "tech": ["Angular", "Spring Boot", "MySQL", "TypeScript"],
+    "impact": "📈 50% reduction in issue resolution time",
+    "link": "projects/bts/"
+  },
+  {
+    "id": 1,
+    "icon": "📈",
+    "title": "Portfolio Optimization System",
+    "description": "Advanced Markowitz model-based tool for optimizing portfolio allocation, comprehensive risk analysis, and return maximization strategies.",
+    "tech": ["Python", "MATLAB", "Financial Modeling", "Data Analysis"],
+    "impact": "📊 25% improvement in risk-adjusted returns",
+    "link": "projects/portfolio/"
+  },
+  {
+    "id": 2,
+    "icon": "₿",
+    "title": "BitPe - Bitcoin E-Wallet",
+    "description": "Bitcoin e-wallet web application with user registration, live crypto price charts, user-to-user transfers, a bitcoin-priced shopping module, and an admin dashboard.",
+    "tech": ["PHP", "MySQL", "Chart.js", "Bootstrap"],
+    "impact": "🔐 Secure cryptocurrency transaction platform",
+    "link": "projects/bitpe/"
+  },
+  {
+    "id": 3,
+    "icon": "⚡",
+    "title": "Productivity Enhancer",
+    "description": "Chrome extension with advanced time management tools and productivity features using JavaScript and Chrome APIs for workflow optimization.",
+    "tech": ["JavaScript", "Chrome APIs", "HTML5", "CSS3"],
+    "impact": "⚡ 30% improvement in task completion rate",
+    "link": "projects/prohancer/"
+  },
+  {
+    "id": 4,
+    "icon": "📚",
+    "title": "BooksHub - File Sharing",
+    "description": "Self-contained PHP file-sharing application: upload files through the browser and share them as download links — the entire app is a single index.php.",
+    "tech": ["PHP"],
+    "impact": "📄 Upload files and share download links — no database required",
+    "link": "projects/bookshub/"
+  }
+]

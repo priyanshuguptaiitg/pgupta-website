@@ -308,6 +308,16 @@
       transform: translateY(-3px) scale(1.03);
       box-shadow: 0 15px 30px -8px rgb(0 0 0 / .4);
     }
+    .hero-btn {
+      display: inline-block; background: var(--grad); color: var(--white);
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 14px 30px; border-radius: 12px;
+      transition: all 300ms cubic-bezier(.175, .885, .32, 1.275);
+    }
+    .hero-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
 
     /* ---- Footer ---- */
     .footer {
@@ -370,27 +380,30 @@
   <!-- Top bar -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="back-link" href="../../index.html#projects">← Back to Portfolio</a>
-      <a class="brand-link" href="../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
+      <a class="back-link" href="../../../index.html#projects">← Back to Portfolio</a>
+      <a class="brand-link" href="../../../index.html">Priyanshu Gupta <span>· Portfolio</span></a>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <span class="eyebrow rise d1">PHP · Single-file application · Source-code showcase</span>
+      <span class="eyebrow rise d1">PHP · Live on this site · Vercel Blob storage</span>
       <div class="app-tile rise d2"><div class="app-tile-inner">📚</div></div>
       <h1 class="rise d3">BooksHub</h1>
       <p class="tagline rise d3">Upload files, share download links</p>
       <p class="lede rise d4">
         BooksHub is a file-sharing web app built in PHP. Pick a file in the browser,
         upload it, and hand out the download link — the entire application is one
-        self-contained index.php.
+        self-contained index.php, and it's running live on this site right now.
       </p>
       <ul class="chips rise d5" style="list-style: none;">
         <li class="chip">PHP</li>
       </ul>
-      <p class="subline rise d5">no framework · no database · no build step</p>
+      <p class="subline rise d5">no framework · no build step · portable storage drivers</p>
+      <p class="rise d5" style="margin-top: 30px;">
+        <a class="hero-btn" href="../">Try the live app →</a>
+      </p>
 
       <div class="files-row rise d6" aria-hidden="true">
         <span class="file-chip">📄 report.pdf<em>⬇</em></span>
@@ -421,8 +434,8 @@
           <div class="step-icon">⬆️</div>
           <p class="step-label">Step 02</p>
           <h3>Upload</h3>
-          <p>Pick a file and send it up. It lands in the server's uploads/ folder —
-             if the name is taken, the app saves it under a fresh one.</p>
+          <p>Pick a file and send it up — the browser uploads it straight to object
+             storage, up to 100&nbsp;MB, and files survive redeploys and restarts.</p>
         </article>
         <article class="step reveal" style="--d:.25s;">
           <span class="step-num" aria-hidden="true">03</span>
@@ -444,12 +457,14 @@
           <h3>One file. That's the whole app.</h3>
           <p>
             BooksHub keeps everything in a single index.php — markup, styles, and
-            logic together. Files live on disk and state lives in the session,
-            so there's nothing else to install or configure.
+            logic together. A small storage seam lets the same file run two ways:
+            on any plain PHP host it stores files on disk with nothing to configure,
+            while on this site uploads go straight to Vercel Blob and file details
+            live in TiDB.
           </p>
           <ul class="facts">
             <li>The entire application is one self-contained index.php</li>
-            <li>The uploads/ folder is created automatically the first time it's needed</li>
+            <li>Local mode needs no database — the uploads/ folder is created on demand</li>
             <li>Upload and delete controls stay locked until the passcode is entered</li>
           </ul>
         </div>
@@ -460,9 +475,10 @@
       </div>
 
       <aside class="notice reveal" style="--d:.12s;">
-        <strong>This page is a source-code showcase.</strong> The app itself isn't
-        hosted on this static site — the index.php lives in this repository, right
-        next to this page, and needs PHP hosting to run.
+        <strong>This app is live.</strong> It runs in the same container as this
+        portfolio — uploads land in Vercel Blob, file details in TiDB, and the
+        source sits in this repository, right next to this page.
+        <a href="../" style="color: var(--navy); font-weight: 600;">Open it here →</a>
       </aside>
     </div>
   </section>
@@ -472,15 +488,18 @@
     <div class="container">
       <h2 class="reveal">Part of a bigger portfolio</h2>
       <p class="reveal" style="--d:.08s;">
-        Head back to the portfolio to see the rest of the collection.
+        Try the live app, or head back to see the rest of the collection.
       </p>
-      <a class="band-btn reveal" style="--d:.16s;" href="../../index.html#projects">← Back to Portfolio</a>
+      <div class="reveal" style="--d:.16s;">
+        <a class="band-btn" href="../" style="margin-right: 14px;">Open the live app →</a>
+        <a class="band-btn" href="../../../index.html#projects">← Back to Portfolio</a>
+      </div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="container">
-      BooksHub — a PHP project by <a href="../../index.html">Priyanshu Gupta</a>
+      BooksHub — a PHP project by <a href="../../../index.html">Priyanshu Gupta</a>
     </div>
   </footer>
 
